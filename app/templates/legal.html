@@ -1,0 +1,80 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}
+{% set is_of = kind == 'oferta' %}
+{% block title %}{{ "Ommaviy oferta — AIS asistent" if is_of else "Maxfiylik siyosati — AIS asistent" }}{% endblock %}
+{% block meta %}{{ seo("Ommaviy oferta — AIS asistent" if is_of else "Maxfiylik siyosati — AIS asistent",
+  "AIS asistent (vedasistent.uz) xizmatidan foydalanish shartlari: tariflar, to'lov, natijalar uchun javobgarlik, nizolarni hal qilish." if is_of
+  else "AIS asistent shaxsiy ma'lumotlarni qanday yig'adi, saqlaydi va himoya qiladi: hujjatlar, AI tahlili, transchegaraviy uzatish, huquqlaringiz.",
+  "/oferta" if is_of else "/maxfiylik") }}{% endblock %}
+{% block headx %}<style>
+.lg{display:grid;grid-template-columns:250px 1fr;gap:32px;align-items:start;margin-bottom:60px}
+.lg-toc{position:sticky;top:84px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;max-height:calc(100vh - 110px);overflow:auto;padding-right:6px}
+.lg-toc a{padding:6px 10px;border-radius:8px;color:var(--muted);text-decoration:none;line-height:1.35;display:flex;gap:8px}
+.lg-toc a b{flex:none;font-family:var(--mono);font-weight:600;color:var(--acc);min-width:22px}
+.lg-toc a:hover,.lg-toc a.on{background:var(--bg2);color:var(--ink)}
+.lg-doc{display:flex;flex-direction:column;gap:18px}
+.lg-sec{scroll-margin-top:90px}
+.lg-sec h2{display:flex;gap:12px;align-items:baseline;margin:0 0 12px;font-size:20px;line-height:1.3}
+.lg-sec h2 .no{font-family:var(--mono);font-size:13px;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);padding:3px 9px;border-radius:999px}
+.lg-sec ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:p}
+.lg-sec li{counter-increment:p;display:grid;grid-template-columns:44px 1fr;gap:6px;line-height:1.62;font-size:15.5px}
+.lg-sec li::before{content:attr(data-n) "." counter(p);font-family:var(--mono);font-size:12.5px;color:var(--muted);padding-top:3px}
+.lg-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:-10px 0 26px}
+.lg-pill{font-family:var(--mono);font-size:12px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.lg-warn{border-left:3px solid #f59e0b;background:color-mix(in srgb,#f59e0b 9%,transparent)}
+.lg-req{display:grid;grid-template-columns:180px 1fr;gap:8px 16px;font-size:14.5px}
+.lg-req dt{color:var(--muted)}.lg-req dd{margin:0}
+.lg-tabs{display:inline-flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.lg-tabs a{padding:7px 14px;border-radius:9px;text-decoration:none;color:var(--muted);font-size:14px}
+.lg-tabs a.on{background:var(--acc);color:#fff}
+@media (max-width:900px){.lg{grid-template-columns:1fr}.lg-toc{position:static;max-height:none;flex-direction:row;flex-wrap:wrap}.lg-toc a{padding:5px 9px}
+.lg-sec li{grid-template-columns:36px 1fr;font-size:15px}.lg-req{grid-template-columns:1fr}}
+@media print{.nav,.bgfx,footer,.lg-toc,.lg-noprint{display:none!important}.lg{grid-template-columns:1fr}.card{border:0;padding:0}}
+</style>{% endblock %}
+{% block body %}
+<div class="rv">
+  <span class="kicker">{{ L("Huquqiy hujjat","Правовой документ") }}</span>
+  <h1>{{ L("Ommaviy oferta","Публичная оферта") if is_of else L("Maxfiylik siyosati","Политика конфиденциальности") }}</h1>
+  <p class="lead">{% if is_of %}{{ L(op.name ~ " xizmatlaridan foydalanish shartlari. Ro'yxatdan o'tish yoki to'lov qilish — ushbu shartlarni to'liq qabul qilishni anglatadi.",
+    "Условия пользования услугами " ~ op.name ~ ". Регистрация или оплата означает полное принятие этих условий.") }}{% else %}{{ L("Qanday ma'lumotlar yig'ilishi, nima uchun ishlatilishi, kimga uzatilishi va qanday himoyalanishi.",
+    "Какие данные собираются, для чего используются, кому передаются и как защищаются.") }}{% endif %}</p>
+  <div class="lg-meta lg-noprint">
+    <div class="lg-tabs"><a href="/oferta" class="{{ 'on' if is_of }}">{{ L("Oferta","Оферта") }}</a><a href="/maxfiylik" class="{{ 'on' if not is_of }}">{{ L("Maxfiylik","Конфиденциальность") }}</a></div>
+    <span class="lg-pill">{{ L("Tahrir","Редакция") }} {{ version }}</span>
+    <span class="lg-pill">{{ L("Kuchga kirgan sana","Дата вступления в силу") }}: {{ date }}</span>
+    <button type="button" class="btn sm" onclick="window.print()">{{ L("Chop etish / PDF","Печать / PDF") }}</button>
+  </div>
+</div>
+<div class="lg">
+  <nav class="lg-toc">
+    {% for s in doc %}<a href="#{{ s.slug }}"><b>{{ s.n }}</b><span>{{ L(s.uz, s.ru) }}</span></a>{% endfor %}
+    <a href="#rekvizit"><b>{{ doc|length + 1 }}</b><span>{{ L("Ijrochi rekvizitlari","Реквизиты исполнителя") }}</span></a>
+  </nav>
+  <div class="lg-doc">
+    {% if is_of %}<div class="card lg-warn" style="line-height:1.6">{{ L("Muhim: Servis — deklarantga yordamchi dastur. Sun'iy intellekt natijalari tavsiya xarakterida bo'lib, xato bo'lishi mumkin. Bojxonaga topshirilgan deklaratsiya uchun javobgarlik deklarant va bojxona brokerida qoladi (4 va 8-bo'limlar).",
+      "Важно: Сервис — вспомогательная программа для декларанта. Результаты ИИ носят рекомендательный характер и могут содержать ошибки. Ответственность за поданную в таможню декларацию остаётся на декларанте и таможенном брокере (разделы 4 и 8).") }}</div>{% endif %}
+    {% for s in doc %}
+    <section class="card lg-sec" id="{{ s.slug }}">
+      <h2><b class="no">{{ s.n }}</b>{{ L(s.uz, s.ru) }}</h2>
+      <ol>{% for a, b in s.paras %}<li data-n="{{ s.n }}">{{ L(a, b) }}</li>{% endfor %}</ol>
+    </section>
+    {% endfor %}
+    <section class="card lg-sec" id="rekvizit">
+      <h2><b class="no">{{ doc|length + 1 }}</b>{{ L("Ijrochi rekvizitlari","Реквизиты исполнителя") }}</h2>
+      <dl class="lg-req">
+        {% for k, uz, ru in op_keys %}{% if op[k] %}<dt>{{ L(uz, ru) }}</dt><dd>{{ op[k] }}</dd>{% endif %}{% endfor %}
+        <dt>{{ L("Sayt","Сайт") }}</dt><dd>{{ op.site }}</dd>
+        <dt>{{ L("Murojaat","Обращения") }}</dt><dd>{{ L("Servisdagi «Yordam markazi» bo'limi","Раздел «Центр помощи» в Сервисе") }}</dd>
+      </dl>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block js %}<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.lg-toc a')), secs = links.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { var i = secs.indexOf(e.target);
+    links.forEach(function (a, k) { a.classList.toggle('on', k === i); }); } }); }, {rootMargin: '-30% 0px -60% 0px'});
+  secs.forEach(function (s) { s && io.observe(s); });
+})();
+</script>{% endblock %}

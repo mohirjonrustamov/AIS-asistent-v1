@@ -1,0 +1,975 @@
+[
+{
+"n": "101",
+"name": "Litsenziya",
+"code": "LITSENZIYA",
+"code_ru": "ЛИЦЕНЗИЯ",
+"name_ru": "Лицензия"
+},
+{
+"n": "201",
+"name": "Kargo manifest",
+"code": "KRG",
+"code_ru": "КРГ",
+"name_ru": "Карго манифест"
+},
+{
+"n": "202",
+"name": "CMR",
+"code": "SMR",
+"code_ru": "СМР",
+"name_ru": "CMR"
+},
+{
+"n": "203",
+"name": "Konosament",
+"code": "KNSM",
+"code_ru": "КНСМ",
+"name_ru": "Коносамент"
+},
+{
+"n": "204",
+"name": "TIR-karnet",
+"code": "TIR",
+"code_ru": "TIR",
+"name_ru": "ТИР-карнет"
+},
+{
+"n": "205",
+"name": "Avia-yuk xati",
+"code": "AVIA",
+"code_ru": "АВИА",
+"name_ru": "Авианакладная"
+},
+{
+"n": "206",
+"name": "Pochta yuk xati",
+"code": "NKPCHT",
+"code_ru": "НКПЧТ",
+"name_ru": "Почтовая накладная"
+},
+{
+"n": "207",
+"name": "SMGS shaklidagi temir yoʻl yuk xati",
+"code": "SMGS",
+"code_ru": "СМГС",
+"name_ru": "Железнодорожная накладная в форме СМГС"
+},
+{
+"n": "208",
+"name": "Tovar-transport yuk xati",
+"code": "TTN",
+"code_ru": "ТТН",
+"name_ru": "Товарно-транспортная накладная"
+},
+{
+"n": "209",
+"name": "Texnik vosita pasporti",
+"code": "PTS",
+"code_ru": "ПТС",
+"name_ru": "Паспорт технического средства"
+},
+{
+"n": "211",
+"name": "Xalqaro yoʻllarda tashish daftarchasi (E-TIR)",
+"code": "ETIR",
+"code_ru": "ETIR",
+"name_ru": "Книжка международной перевозки грузов (E-TIR)"
+},
+{
+"n": "220",
+"name": "Shartnoma tuzuvchi shaxsning invoysi (hisob, hisob-faktura)",
+"code": "INV",
+"code_ru": "ИНВ",
+"name_ru": "Инвойс (счет, счет-фактура) лица, заключившего контракт"
+},
+{
+"n": "221",
+"name": "Shartnoma tuzuvchi shaxsning proforma-invoysi, hisob-proformasi",
+"code": "INVPRF",
+"code_ru": "ИНВПРФ",
+"name_ru": "Проформа-инвойс, счет-проформа лица, заключившего контракт"
+},
+{
+"n": "222",
+"name": "Oʻrov varagʻi",
+"code": "UPLIST",
+"code_ru": "УПЛИСТ",
+"name_ru": "Упаковочный лист"
+},
+{
+"n": "223",
+"name": "Joʻnatuvchi yoki boshqa aloqador shaxsning invoysi (hisob, hisob-faktura, muqobil hujjat)",
+"code": "INV_OT",
+"code_ru": "ИНВ_ОТ",
+"name_ru": "Инвойс (счет, счет-фактура, альтернативный документ) отправителя или иного связанного лица"
+},
+{
+"n": "224",
+"name": "Yangi (tovar bojxona chegarasi orqali olib oʻtilgandan keyin taqdim etilgan) invoys (hisob, hisob-faktura)",
+"code": "NOV INV",
+"code_ru": "НОВИНВ",
+"name_ru": "Новый (представленный после пересечения таможенной границы товара) инвойс (счет, счет-фактура)"
+},
+{
+"n": "225",
+"name": "Chegirma hujjati",
+"code": "SKD DOS",
+"code_ru": "СКД_ДОК",
+"name_ru": "Документ о предоставлении скидки"
+},
+{
+"n": "301",
+"name": "Kontrakt (shartnoma, kelishuv)",
+"code": "KNT",
+"code_ru": "КНТ",
+"name_ru": "Контракт (договор, соглашение)"
+},
+{
+"n": "302",
+"name": "Kontraktga (shartnomaga, kelishuvga) qoʻshimcha kelishuv",
+"code": "DOP",
+"code_ru": "ДОП",
+"name_ru": "Дополнительное соглашение к контракту (договору, соглашению)"
+},
+{
+"n": "303",
+"name": "Tovarlarni vaqtincha olib kirishda yoki vaqtinchalik olib chiqishda ijara bitimi",
+"code": "DGARND",
+"code_ru": "ДГАРНД",
+"name_ru": "Договор аренды при временном ввозе или временном вывозе товаров"
+},
+{
+"n": "304",
+"name": "Hisob-kitoblar toʻgʻrisida maʼlumotnoma (eksportda)",
+"code": "SPRRS",
+"code_ru": "СПРРС",
+"name_ru": "Справка о расчетах (при экспорте)"
+},
+{
+"n": "305",
+"name": "Norezident tashuvchining transport xizmatidan foydalanish boʻyicha tuzilgan kontrakt (shartnoma, kelishuv)",
+"code": "KNT_TR",
+"code_ru": "КНТ_ТР",
+"name_ru": "Контракт (договор, соглашение) на перевозку товаров с использованием транспортных услуг нерезидента"
+},
+{
+"n": "306",
+"name": "Norezident tashuvchining transport xizmatidan foydalanish boʻyicha tuzilgan kontrakt (shartnoma, kelishuv)ning Tashqi savdo operatsiyalari yagona elektron axborot tizimidagi identifikatsiya raqami",
+"code": "IDN_TR",
+"code_ru": "IDN_ТР",
+"name_ru": "Идентификационный номер контракта (договора, соглашения) в Единой электронной информационной системе внешнеторговых операций во исполнение которого заключен на перевозку товаров с использованием транспортных услуг нерезидента"
+},
+{
+"n": "307",
+"name": "Tashqi savdo shartnomasining spetsifikatsiyasi raqami",
+"code": "SPES_N",
+"code_ru": "SPES_N",
+"name_ru": "Номер спецификации внешнеторгового контракта"
+},
+{
+"n": "402",
+"name": "Ekspertiza dalolatnomasi",
+"code": "AKTEKSP",
+"code_ru": "АКТЭКСП",
+"name_ru": "Акт экспертизы"
+},
+{
+"n": "403",
+"name": "Oʻzbekiston Respublikasi Ichki ishlar vazirligining portlovchi moddalar va portlatish vositalarini olib kirishga ruxsatnomasi",
+"code": "VZRM",
+"code_ru": "ВЗРМ",
+"name_ru": "Разрешение Министерства внутренних дел Республики Узбекистан на ввоз взрывчатых материалов и средств взрывания"
+},
+{
+"n": "404",
+"name": "Veterinariya sertifikati (guvoxnomasi)",
+"code": "VTRS",
+"code_ru": "ВТРС",
+"name_ru": "Ветеринарный сертификат (свидетельство)"
+},
+{
+"n": "405",
+"name": "Yuqori chastotali vositalarni olib kirishga ruxsatnoma",
+"code": "VCHR",
+"code_ru": "ВЧР",
+"name_ru": "Разрешение на ввоз высокочастотных средств"
+},
+{
+"n": "406",
+"name": "Sanitariya-epidemiologiya xulosasi",
+"code": "SEZ",
+"code_ru": "СЭЗ",
+"name_ru": "Санитарно-эпидемиологическое заключение"
+},
+{
+"n": "407",
+"name": "Oʻzbekiston Respublikasi Ekologiya va iqlim oʻzgarishi milliy qoʻmitasining yovvoyi oʻsimliklar va ularning qismlarini olib kirish va olib chiqish uchun ruxsatnomasi (CITES ruxsatnomasi bundan mustasno)",
+"code": "GKE_RST",
+"code_ru": "ГКЭ_РСТ",
+"name_ru": "Разрешение Национального комитета по экологии и изменению климата Республики Узбекистан на ввоз и вывоз дикорастущих растений, их частей (за исключением разрешения CITES)"
+},
+{
+"n": "408",
+"name": "Oʻzbekiston Respublikasi Ekologiya va iqlim oʻzgarishi milliy qoʻmitasining yovvoyi hayvonlar, ularning qismlari, hayot faoliyati mahsulotlari, zoologik kolleksiyalar, oʻljalar va tulumlarni olib kirish va olib chiqish uchun ruxsatnomasi (CITES ruxsatnomasi bundan mustasno)",
+"code": "GKE_JVT",
+"code_ru": "ГКЭ_ЖВТ",
+"name_ru": "Разрешение Национального комитета по экологии и изменению климата Республики Узбекистан на ввоз и вывоз диких животных, а также их частей, продуктов жизнедеятельности, зоологических коллекций, трофеев и чучел (за исключением разрешения CITES)"
+},
+{
+"n": "409",
+"name": "Yoʻq boʻlib ketish xavfi ostidagi yovvoyi fauna va flora turlari bilan xalqaro savdo qilish toʻgʻrisidagi konvensiya I, II va III ilovalariga kiritilgan hayvonlar va oʻsimliklar turlari namunalarini olib kirish va olib chiqishga ruxsatnoma (CITES)",
+"code": "CITES",
+"code_ru": "CITES",
+"name_ru": "Разрешения на ввоз и вывоз образцов видов животных и растений, включенных в приложения I, II и III Конвенции о международной торговле видами дикой фауны и флоры, находящимися под угрозой исчезновения (CITES)"
+},
+{
+"n": "410",
+"name": "Karantin ruxsatnomasi",
+"code": "KRNR",
+"code_ru": "КРНР",
+"name_ru": "Карантинное разрешение"
+},
+{
+"n": "411",
+"name": "Olib kirilayotgan texnologik asbob-uskunalar va ularning ehtiyot qismlari, shuningdek komponentlar, xom ashyo va materiallarni mahalliylashtiriladigan mahsulotlarni ishlab chiqarish texnologik jarayonida foydalaniladigan toifaga kiritish haqida xulosa",
+"code": "UZEKSP _PL",
+"code_ru": "УЗЭКСП_ПЛ",
+"name_ru": "Заключение об отнесении ввозимого технологического оборудования и запасных частей к нему, а также компонентов, сырья и материалов к категории используемых в технологическом процессе при производстве локализуемой продукции"
+},
+{
+"n": "412",
+"name": "Oʻz ishlab chiqarish ehtiyojlari sertifikati",
+"code": "SSPN",
+"code_ru": "ССПН",
+"name_ru": "Сертификат собственных производственных нужд"
+},
+{
+"n": "413",
+"name": "Ozonni buzuvchi moddalarni va tarkibida ular mavjud boʻlgan mahsulotlarni olib kirish va olib chiqish huquqini beruvchi ruxsatnoma",
+"code": "ORV",
+"code_ru": "ОРВ",
+"name_ru": "Разрешение на право ввоза или вывоза озоноразрушающих веществ и продукции, их содержащей."
+},
+{
+"n": "414",
+"name": "Yukning gumanitar xarakterdaligi tasdiqnomasi",
+"code": "PGX",
+"code_ru": "ПГХ",
+"name_ru": "Подтверждение гуманитарного характера груза"
+},
+{
+"n": "415",
+"name": "Sogʻliqni saqlash vazirligining dori vositalarini olib kirishga ruxsatnomasi",
+"code": "PRF",
+"code_ru": "ПРФ",
+"name_ru": "Разрешение Министерства здравоохранения на ввоз лекарственных средств"
+},
+{
+"n": "416",
+"name": "Psixotrop va narkotik vositalar, prekursorlarni olib kirishga ruxsatnoma",
+"code": "PSR",
+"code_ru": "ПСР",
+"name_ru": "Разрешение на ввоз психотропных и наркотических препаратов, прекурсоров"
+},
+{
+"n": "417",
+"name": "Muvofiqlik sertifikati",
+"code": "SST",
+"code_ru": "ССТ",
+"name_ru": "Сертификат соответствия"
+},
+{
+"n": "418",
+"name": "Sertifikatlashtirish organlarining texnologik uskunalar toʻliq yigʻilib, sozlanganidan va sinovdan oʻtkazilganidan soʻng sertifikatlashtirish ishlari amalga oshirilishi toʻgʻrisidagi xati",
+"code": "UZST",
+"code_ru": "УЗСТ",
+"name_ru": "Письмо агентства «Узстандарт»"
+},
+{
+"n": "419",
+"name": "Fitosanitariya sertifikati",
+"code": "FTSS",
+"code_ru": "ФТСС",
+"name_ru": "Фитосанитарный сертификат"
+},
+{
+"n": "420",
+"name": "Ekologiya sertifikati",
+"code": "EKO",
+"code_ru": "ЭКО",
+"name_ru": "Экологический сертификат"
+},
+{
+"n": "421",
+"name": "Toʻqimachilik asbob-uskunalarining asosiy turlarini yetkazib berishga shartnomalar (kontraktlar)ning zamonaviy texnologik talablarga va jahon narxlari darajasiga muvofiqligi yuzasidan xulosa",
+"code": "ZK_TKST",
+"code_ru": "ЗК_ТКСТ",
+"name_ru": "Заключение по договорам (контрактам) на поставку основных видов текстильного оборудования на предмет соответствия его современным технологическим требованиям и уровню мировых цен"
+},
+{
+"n": "422",
+"name": "Xalqaro laboratoriyalarni akkreditatsiya qilish tashkiloti (ILAC) muvofiqlik sertifikati yoki sinov bayonnomasi",
+"code": "ILAK",
+"code_ru": "ИЛАК",
+"name_ru": "Сертификаты соответствия или протоколы испытания, выданные органами по сертификации стран-членов Международной организации по аккредитации лабораторий (ILAC)"
+},
+{
+"n": "423",
+"name": "Xalqaro akkreditatsiya qilish forumi (IAF) muvofiqlik sertifikati yoki sinov bayonnomasi",
+"code": "IAF",
+"code_ru": "ИАФ",
+"name_ru": "Сертификаты соответствия или протоколы испытания, выданные органами по сертификации стран-членов Международного форума по аккредитации (IAF)"
+},
+{
+"n": "424",
+"name": "Iqtisodiy hamkorlik va rivojlanish tashkilotiga aʼzo davlatlarning akkreditatsiyadan oʻtgan organlari tomonidan berilgan muvofiqlik sertifikati",
+"code": "OESR",
+"code_ru": "ОЭСР",
+"name_ru": "Сертификат соответствия, выданный аккредитованными органами стран-членов Организации экономического сотрудничества и развития"
+},
+{
+"n": "425",
+"name": "Fuqaroviy va xizmat qurolini hamda uning oʻq-dorilarini olish, realizatsiya qilish, olib kirish yoki olib chiqish, tranzit qilish, saqlash, olib yurish, tashish, qurol va uning oʻq-dorilarini kolleksiyalash, koʻrgazmaga qoʻyish uchun ruxsatnoma",
+"code": "KUR",
+"code_ru": "КУР",
+"name_ru": "Разрешение на ввоз или вывоз, транзит, приобретение, хранение, ношение, перевозку и реализацию гражданского и служебного оружия и боевых припасов к нему, коллекционирование и экспонирование оружия и боевых припасов к нему"
+},
+{
+"n": "426",
+"name": "Veterinariya ruxsatnomasi",
+"code": "VTRR",
+"code_ru": "ВТРР",
+"name_ru": "Ветеринарное разрешение"
+},
+{
+"n": "427",
+"name": "Eksport nazorati obyektlarini eksport qilish uchun ruxsatnoma",
+"code": "ENO",
+"code_ru": "ЭНО",
+"name_ru": "Разрешение на экспорт объектов экспортного контроля"
+},
+{
+"n": "428",
+"name": "Madaniy boyliklarni Oʻzbekiston Respublikasidan olib chiqish yoki vaqtincha olib chiqish huquqi toʻgʻrisidagi sertifikat",
+"code": "MBR",
+"code_ru": "МБР",
+"name_ru": "Сертификат на право вывоза или временного вывоза культурных ценностей из Республики Узбекистан"
+},
+{
+"n": "429",
+"name": "Qurol-yarogʻ, harbiy texnika va harbiy mol-mulk, shuningdek harbiy tarkiblarning Oʻzbekiston Respublikasi hududi orqali tranzitiga ruxsatnoma",
+"code": "XXYU",
+"code_ru": "ХХЮ",
+"name_ru": "Разрешение на транзит вооружения, военной техники и военного имущества, а также воинских контингентов через территорию Республики Узбекистан"
+},
+{
+"n": "430",
+"name": "Texnik koʻmakka tegishliligi toʻgʻrisida xulosa",
+"code": "TKR",
+"code_ru": "ТКР",
+"name_ru": "Заключение о принадлежности к техническому содействию"
+},
+{
+"n": "431",
+"name": "Yangi maxsus kiritiladigan biologik aktiv moddalarni olib kirishga ruxsatnoma",
+"code": "BAD",
+"code_ru": "БАД",
+"name_ru": "Разрешение на ввоз новых специально введенных биологически активных веществ"
+},
+{
+"n": "432",
+"name": "Yangi oziq-ovqat qoʻshimchalarini olib kirishga ruxsatnoma",
+"code": "NPP",
+"code_ru": "НПП",
+"name_ru": "Разрешение на ввоз новых пищевых добавок"
+},
+{
+"n": "433",
+"name": "Yangi kimyoviy moddalar, biologik vositalar va materiallar, polimer va plastik massalar, parfyumeriya-kosmetika vositalarini olib kirishga ruxsatnoma",
+"code": "XBPP",
+"code_ru": "ХБПП",
+"name_ru": "Разрешение на ввоз новых химикатов, биологических средств и материалов, полимеров и пластиков, парфюмерии и косметики."
+},
+{
+"n": "434",
+"name": "Giyohvandlik vositalari, psixotrop moddalar va prekursorlarni yopiq turdagi bojxona omboriga joylashtirish huquqiga ruxsatnoma",
+"code": "NPPS",
+"code_ru": "НППС",
+"name_ru": "Разрешение на право размещения наркотических средств, психотропных веществ и прекурсоров на закрытом таможенном складе"
+},
+{
+"n": "435",
+"name": "Kimyolashtirish va oʻsimliklarni himoya qilish vositalarini roʻyxatga olganlik toʻgʻrisida guvohnoma",
+"code": "KURG",
+"code_ru": "КУРГ",
+"name_ru": "Свидетельство о регистрации средств химизации и защиты растений"
+},
+{
+"n": "436",
+"name": "Axborotni kriptografik muhofaza qilish vositalari uchun ruxsatnoma",
+"code": "KIZ",
+"code_ru": "КИЗ",
+"name_ru": "Разрешение на средства криптографической защиты информации"
+},
+{
+"n": "437",
+"name": "Oʻzbekiston Respublikasi hududi orqali maxsus yuklarni tranzit ravishda olib oʻtishga ruxsatnoma",
+"code": "SGT",
+"code_ru": "СГТ",
+"name_ru": "Разрешение на транзит специальных грузов по территории Республики Узбекистан"
+},
+{
+"n": "438",
+"name": "Xorijiy avtotransport vositalarining Oʻzbekiston Respublikasi hududiga kirishi va tranzit oʻtishi uchun ruxsatnoma",
+"code": "DOZV",
+"code_ru": "DOZV",
+"name_ru": "Разрешение на въезд и транзит иностранных транспортных средств на территорию РУз"
+},
+{
+"n": "439",
+"name": "Ekologiya va atrof-muhitni muhofaza qilish sohasidagi davlat organining yoʻq qilishni amalga oshirish imkoniyati toʻgʻrisidagi, uni amalga oshirishning usuli va joyi koʻrsatilgan xulosasi",
+"code": "EXKX",
+"code_ru": "ЭХКХ",
+"name_ru": "Заключение государственного органа в области экологии и охраны окружающей среды о возможности проведения уничтожения с указанием способа и места его проведения"
+},
+{
+"n": "440",
+"name": "Karantin koʻrigi dalolatnomasi",
+"code": "AKD",
+"code_ru": "АКД",
+"name_ru": "Акт карантинного досмотра"
+},
+{
+"n": "441",
+"name": "Muvofiqlik toʻgʻrisidagi deklaratsiya",
+"code": "MTD",
+"code_ru": "MTD",
+"name_ru": "Декларация соответствия"
+},
+{
+"n": "442",
+"name": "Mineral oʻgʻitlar va kimyoviy vositalarni olib kirish uchun ruxsatnoma",
+"code": "OKRN",
+"code_ru": "OKRN",
+"name_ru": "Разрешение на ввоз минеральных удобрений и химикатов"
+},
+{
+"n": "443",
+"name": "Mineral oʻgʻitlar va kimyoviy vositalar uchun koʻrik dalolatnomasi",
+"code": "MKKD",
+"code_ru": "MKKD",
+"name_ru": "Сертификат инспекции на минеральные удобрения и химикаты"
+},
+{
+"n": "444",
+"name": "Qishloq xoʻjaligi ekinlari urugʻliklari uchun ekinboplik xulosasi",
+"code": "EKX",
+"code_ru": "EKX",
+"name_ru": "Сводная информация о пригодности семян сельскохозяйственных культур для выращивания"
+},
+{
+"n": "502",
+"name": "Yuridik shaxs boʻlmagan yakka tartibdagi tadbirkor davlat roʻyxatidan oʻtganligi toʻgʻrisida guvohnoma",
+"code": "SvIPBYUL",
+"code_ru": "СвИПБЮЛ",
+"name_ru": "Свидетельство о государственной регистрации индивидуального предпринимателя без образования юридического лица"
+},
+{
+"n": "503",
+"name": "Kontrakt Oʻzbekiston Respublikasi Sanoat kooperatsiyasi va davlat xaridlari agentligi huzuridagi “Loyihalar va xaridlar samaradorligini oshirish markazi” DMda roʻyxatdan oʻtganligi toʻgʻrisida guvohnoma yoki xulosa",
+"code": "RegSMEP",
+"code_ru": "РегЦМЭП",
+"name_ru": "Свидетельство или заключение о регистрации контракта в ГУ «Центр повышения эффективности проектов и закупок» при Агентстве по промышленной кооперации и государственным закупкам Республики Узбекистан"
+},
+{
+"n": "6XX",
+"name": "Bojxona toʻlovlarini toʻlash boʻyicha imtiyozlar mavjudligini tasdiqlovchi hujjatlar toʻgʻrisidagi maʼlumotlar",
+"code": "",
+"name_ru": "Документы, подтверждающие льготы по уплате таможенных платежей",
+"code_ru": ""
+},
+{
+"n": "701",
+"name": "Tovarlarning kelib chiqish sertifikati (importda)",
+"code": "SPTIM",
+"code_ru": "СПТИМ",
+"name_ru": "Сертификат происхождения товара (при импорте)"
+},
+{
+"n": "702",
+"name": "Tovarlarning kelib chiqish sertifikati (eksportda)",
+"code": "SPTEK",
+"code_ru": "СПТЭК",
+"name_ru": "Сертификат происхождения товара (при экспорте)"
+},
+{
+"n": "703",
+"name": "Faktura qiymati 5000 AQSH dollarigacha boʻlgan tovarlarni kelib chiqishini tovarlarni kuzatuv hujjatlarida tasdiqlash",
+"code": "UPT",
+"code_ru": "УПТ",
+"name_ru": "Удостоверение происхождения товаров, фактурной стоимостью до 5000 долларов США в товаросопроводительных документах"
+},
+{
+"n": "729",
+"name": "Qoʻshilgan qiymat soligʻini bojxona va soliq organlari oʻrtasida oʻzaro hisobga olish imkoniyati taqdim etilgan hujjatning turi, raqami va sanasi",
+"code": "",
+"code_ru": "",
+"name_ru": "Тип, номер и дата документа, предоставляющего возможность уплаты налога на добавленную стоимость путем взаимозачета между таможенными и налоговыми органами"
+},
+{
+"n": "800",
+"name": "Akkreditiv",
+"code": "AKKR",
+"code_ru": "AKKR",
+"name_ru": "Аккредитив"
+},
+{
+"n": "801",
+"name": "Bank kafolati",
+"code": "BGRN",
+"code_ru": "БГРН",
+"name_ru": "Гарантия банка"
+},
+{
+"n": "802",
+"name": "Sugʻurta polisi",
+"code": "STRXPL",
+"code_ru": "СТРХПЛ",
+"name_ru": "Страховой полис"
+},
+{
+"n": "803",
+"name": "Kafilning bojxona toʻlovlari va foizlarning toʻlanishini taʼminlash niyati toʻgʻrisida yozma majburiyati",
+"code": "OBZPRCH",
+"code_ru": "ОБЗПРЧ",
+"name_ru": "Письменное обязательство поручителя о намерении обеспечить уплату таможенных платежей и процентов"
+},
+{
+"n": "804",
+"name": "Eksport BYDsi**",
+"code": "EkGTD",
+"code_ru": "ЭкГТД",
+"name_ru": "Экспортная ГТД"
+},
+{
+"n": "805",
+"name": "Bojxona qiymati asos qilib olingan BYDsi",
+"code": "AsosGTD",
+"code_ru": "AsosGTD",
+"name_ru": "ГТД на основе таможенной стоимости"
+},
+{
+"n": "806",
+"name": "Kafolat xati (olib kirilayotgan tovar oʻz ishlab chiqarish ehtiyojlari uchunligi haqida)",
+"code": "GrnSN",
+"code_ru": "ГрнСН",
+"name_ru": "Гарантийное письмо (о том. что ввозимый товар для собственных производственных нужд)"
+},
+{
+"n": "807",
+"name": "Garov bitimi",
+"code": "DZLG",
+"code_ru": "ДЗЛГ",
+"name_ru": "Договор залога"
+},
+{
+"n": "808",
+"name": "Yuk tashish boʻyicha bitim (faqat tranzit uchun)",
+"code": "DPR",
+"code_ru": "ДПР",
+"name_ru": "Договор перевозки (только для транзита)"
+},
+{
+"n": "809",
+"name": "Tovarlarni bojxona omboriga joylashtirayotgan shaxs va bojxona ombori egasi oʻrtasidagi bitim",
+"code": "DXR",
+"code_ru": "ДХР",
+"name_ru": "Договор между лицом, помещающим товары на таможенный склад и владельцем таможенного склада"
+},
+{
+"n": "810",
+"name": "Tovarlarni erkin omborga joylashtirayotgan shaxs va erkin ombor egasi oʻrtasidagi bitim",
+"code": "DSVSK",
+"code_ru": "ДСВСК",
+"name_ru": "Договор между лицом, помещающим товары на свободный склад и владельцем свободного склада"
+},
+{
+"n": "811",
+"name": "Boshqa bitimlar",
+"code": "DOG",
+"code_ru": "ДОГ",
+"name_ru": "Другие договора"
+},
+{
+"n": "812",
+"name": "Olib kirilayotgan tovarning qiymati tasdiqlangan va (yoki) tasdiqlanmaganligi hisob-kitobining tekshiruvi",
+"code": "PST",
+"code_ru": "ПСТ",
+"name_ru": "Проверка расчета подтвержденной и (или) не подтвержденной стоимости ввозимого товара"
+},
+{
+"n": "813",
+"name": "Ekspert xulosasi",
+"code": "EKSPZK",
+"code_ru": "ЭКСПЗК",
+"name_ru": "Экспертное заключение"
+},
+{
+"n": "814",
+"name": "Defekt dalolatnomasi",
+"code": "DEFAKT",
+"code_ru": "ДЕФАКТ",
+"name_ru": "Дефектный акт"
+},
+{
+"n": "815",
+"name": "Sifat sertifikati",
+"code": "SSK",
+"code_ru": "ССК",
+"name_ru": "Сертификат качества"
+},
+{
+"n": "816",
+"name": "Tovarlarni bojxona ombori maqomiga ega boʻlmagan binolar va (yoki) ochiq maydonlarga joylashtirish toʻgʻrisida vakolatli shaxsning arizasi",
+"code": "ZAYAV74",
+"code_ru": "ЗАЯВ74",
+"name_ru": "Заявление лица о размещении товаров в режиме таможенного склада в помещениях и (или) на открытых площадках, не имеющих статуса таможенного склада"
+},
+{
+"n": "817",
+"name": "Davlat foydasiga voz kechish bojxona rejimiga joylashtirilgan tovarlarni topshirish dalolatnomasi",
+"code": "AKT75",
+"code_ru": "АКТ75",
+"name_ru": "Акт передачи товаров, помещенных под таможенный режим отказа в пользу государства"
+},
+{
+"n": "818",
+"name": "Tovarlarni yoʻq qilish dalolatnomasi",
+"code": "AKT76",
+"code_ru": "АКТ76",
+"name_ru": "Акт уничтожения товаров"
+},
+{
+"n": "819",
+"name": "Tovar oʻzi tomonidan ishlab chiqarilganligini tasdiqlash haqida ariza-maʼlumotnoma",
+"code": "ZAYAVSP",
+"code_ru": "ЗАЯВСП",
+"name_ru": "Заявление справка о подтверждении товара собственного производства"
+},
+{
+"n": "820",
+"name": "Joʻnatishdan oldin nazoratdan oʻtkazish dalolatnomasi",
+"code": "API",
+"code_ru": "АПИ",
+"name_ru": "Акт предотгрузочной инспекции"
+},
+{
+"n": "821",
+"name": "Tovarlar eksportini amalga oshirishda eksportyor (komissioner) va yuk joʻnatuvchi (komitent) oʻrtasidagi xizmat shartnomalari",
+"code": "DGK",
+"code_ru": "ДГК",
+"name_ru": "Договоры оказания услуг между экспортером (комиссионером) и грузоотправителем (комитентом) при осуществлении экспорта товаров"
+},
+{
+"n": "834",
+"name": "Bojxona organining tovarlarni bojxona hududida qayta ishlashga ruxsatnomasi",
+"code": "RAZ51",
+"code_ru": "РАЗ51",
+"name_ru": "Разрешение таможенного органа на переработку товаров на таможенной территории"
+},
+{
+"n": "836",
+"name": "Tovarlarni taʼmirlashda bojxona hududida qayta ishlash bojxona rejimini qoʻllash",
+"code": "REMONT",
+"code_ru": "РЕМОНТ",
+"name_ru": "Применение таможенного режима переработки на таможенной территории при ремонте товаров"
+},
+{
+"n": "837",
+"name": "Vakolatli iqtisodiy operator maqomiga ega yuridik shaxs tomonidan tovarlarni qadoqlash, oʻrash (shu jumladan, qayta oʻrash), saralash, tozalash asosida bojxona hududida qayta ishlash bojxona rejimini qoʻllash",
+"code": "VIO",
+"code_ru": "ВИО",
+"name_ru": "Применение таможенного режима переработки на таможенной территории юридическим лицом, имеющим статус уполномоченного экономического оператора, на основе упаковки, расфасовки (в том числе переупаковки), сортировки, очистки товаров"
+},
+{
+"n": "835",
+"name": "Bojxona organining tovarlarni bojxona hududidan tashqarida qayta ishlashga ruxsatnomasi",
+"code": "RAZ61",
+"code_ru": "РАЗ61",
+"name_ru": "Разрешение таможенного органа на переработку товаров вне таможенной территории"
+},
+{
+"n": "850",
+"name": "Bojxona toʻgʻrisidagi qonunchilik hujjatlari buzilganligi yuzasidan jarima solish toʻgʻrisidagi qaror yoki shakl-2",
+"code": "NTZ",
+"code_ru": "NTZ",
+"name_ru": "Решение о наложении штрафа в связи с нарушением таможенного законодательства или форма-2"
+},
+{
+"n": "851",
+"name": "Texnik jihatdan tartibga solish sohasidagi normativ hujjatlar talablariga muvofiqligi tasdiqlanishi majburiyligi tatbiq etilmasligini tasdiqlovchi hujjat***",
+"code": "BSST",
+"code_ru": "БССТ",
+"name_ru": "Номер и дата документа, являющегося основанием для таможенного оформления без сертификата соответствия*"
+},
+{
+"n": "852",
+"name": "Oʻz ishlab chiqarish ehtiyojlari uchun olib kiriladigan oʻlchash vositalariga ikki oy davomida sertifikat olishi haqidagi kafolat xati",
+"code": "GPDS",
+"code_ru": "ГПДС",
+"name_ru": "Гарантийное письмо-обязательство о целевом использовании ввозимых товаров для производственных нужд, а также об осуществлении сертификации средств измерений в течение 2 месяцев со дня таможенного оформления"
+},
+{
+"n": "854",
+"name": "Veterinariya sertifikatisiz bojxona rasmiylashtiruvini amalga oshirishga asos boʻlgan hujjat***",
+"code": "BVS",
+"code_ru": "БВС",
+"name_ru": "Номер и дата документа, являющегося основанием для таможенного оформления без ветеринарного сертификата (свидетельства)*"
+},
+{
+"n": "855",
+"name": "Sanitariya-epidemiologiya xulosasisiz (gigiyena sertifikati) bojxona rasmiylashtiruvini amalga oshirishga asos boʻlgan hujjat ***",
+"code": "BGS",
+"code_ru": "БГС",
+"name_ru": "Номер и дата документа, являющегося основанием для таможенного оформления без санитарноэпидемиологического заключения (сертификат гигены)*"
+},
+{
+"n": "856",
+"name": "Ekologiya sertifikatisiz bojxona rasmiylashtiruvini amalga oshirishga asos boʻlgan hujjat ***",
+"code": "BES",
+"code_ru": "БЭС",
+"name_ru": "Номер и дата документа, являющегося основанием для таможенного оформления без экологического сертификата*"
+},
+{
+"n": "857",
+"name": "Bojxona toʻlovlari boʻyicha imtiyozlar qoʻllagan holda Oʻzbekiston Respublikasi hududiga olib kiriladigan (import qilinadigan) tovarlar roʻyxatining kompleks ekspertizasi yakunlari boʻyicha Oʻzbekiston Respublikasi Sanoat kooperatsiyasi va davlat xaridlari agentligi huzuridagi “Loyihalar va xaridlar samaradorligini oshirish markazi” DMning ijobiy xulosasi raqami va sanasi, deklaratsiyalanayotgan tovarning xulosadagi tartib raqami hamda tovarning miqdori va oʻlchov birligi****",
+"code": "ZMEP",
+"code_ru": "ЗМЕП",
+"name_ru": "Номер и дата положительного заключения ГУ «Центр повышения эффективности проектов и закупок» при Агентстве по промышленной кооперации и государственным закупкам Республики Узбекистан по результатам комплексной экспертизы перечня товаров, ввозимых (импортируемых) на территорию Республики Узбекистан с применением льгот по таможенным платежам, а также порядковый номер декларируемого товара в заключении, его количество и единица измерения****"
+},
+{
+"n": "858",
+"name": "Tovarlar investitsiya dasturi doirasida olib kirilayotganligini tasdiqlovchi Oʻzbekiston Respublikasi Prezidenti qarorining raqami va sanasi*****",
+"code": "RP",
+"code_ru": "РП",
+"name_ru": "Номер и дата решения Президента Республики Узбекистан, подтверждающего ввоз товаров в рамках инвестиционной программы**"
+},
+{
+"n": "859",
+"name": "Tovarlar investitsiya dasturi doirasida olib kirilayotganligini tasdiqlovchi Hukumat yoki viloyat hokimlari qarorining raqami va sanasi******",
+"code": "RPX",
+"code_ru": "РПХ",
+"name_ru": "Номер и дата решения Правительства или хакимов областей, подтверждающего ввоз товаров в рамках инвестиционной программы***"
+},
+{
+"n": "860",
+"name": "Bojxona toʻlovlarini kechiktirib yoki boʻlib-boʻlib toʻlash yuzasidan bojxona organining qarori boʻyicha taqdim etilgan hujjat raqami va sanasi",
+"code": "PUGTK",
+"code_ru": "ПУГТК",
+"name_ru": "Номер и дата документа, предоставленного по решению таможенного органа об отсрочки или рассрочки уплаты таможенных платежей"
+},
+{
+"n": "861",
+"name": "Oʻzbekiston Respublikasida tamaki mahsulotlari va alkogolli ichimliklar importi uchun buyurtmanoma raqami va sanasi",
+"code": "ZAM",
+"code_ru": "ЗАМ",
+"name_ru": "Номер и дата заявки на приобретение акцизных марок для импортируемых в Республику Узбекистан табачных изделий и алкогольных напиткове"
+},
+{
+"n": "862",
+"name": "Tovarlarni tasniflash boʻyicha dastlabki qaror",
+"code": "DK",
+"code_ru": "ДК",
+"name_ru": "Предварительное решение по классификации товара"
+},
+{
+"n": "863",
+"name": "Cheklangan narxlar reyestrida import dori vositalari uchun berilgan tartib raqam (ID raqami)*******",
+"code": "REF",
+"code_ru": "РЕФ",
+"name_ru": "Порядковый номер, выданный импортным лекарственным средствам в реестре предельных цен (ID номер)*****"
+},
+{
+"n": "864",
+"name": "Paxta chigitini va boshoqli don ekinlarining urugʻliklarini olib chiqish uchun Qishloq xoʻjaligi vazirligining qarori",
+"code": "PUK",
+"code_ru": "ПУК",
+"name_ru": "Решение Министерства сельского хозяйства о вывозе семян хлопчатника и семян зерновых культур с колосом"
+},
+{
+"n": "865",
+"name": "Sertifikatlashtirish organining importyor arizasi boʻyicha (sement mahsulotlari uchun) qabul qilgan qarori",
+"code": "PSO",
+"code_ru": "ПСО",
+"name_ru": "Решение органа по сертификации по заявке импортера (для цементной продукции)"
+},
+{
+"n": "867",
+"name": "Texnologik asbob-uskunaning ishlab chiqarilgan yilini tasdiqlovchi texnik pasporti yoki ishlab chiqaruvchining hujjati",
+"code": "TPOD",
+"code_ru": "ТПОД",
+"name_ru": "Технический паспорт или документ изготовителя подтверждающий год выпуска технологического оборудования"
+},
+{
+"n": "868",
+"name": "Tovarlarni (ishlar, xizmatlarni) davlat xaridlari asosida import qilishga ruxsat berilganligini tasdiqlovchi hujjat",
+"code": "DXIR",
+"code_ru": "ДХИР",
+"name_ru": "Документ, подтверждающий разрешение на ввоз товаров (работ, услуг) на основании государственных закупок"
+},
+{
+"n": "869",
+"name": "Oʻzbekiston Respublikasiga olib kiriladigan tovarlar boʻyicha toʻlanishi lozim boʻlgan bojxona toʻlovlari miqdorini aniqlash boʻyicha dastlabki qaror",
+"code": "PRTP",
+"code_ru": "ПРТП",
+"name_ru": "Предварительное решение об определении суммы таможенных пошлин, подлежащих уплате в отношении товаров, ввозимых в РУз"
+},
+{
+"n": "870",
+"name": "",
+"code": "ZOSM",
+"code_ru": "ЗОСМ",
+"name_ru": "Регистрационный номер в таможенных органах электронного заявления декларанта о досмотре товаров"
+},
+{
+"n": "871",
+"name": "Mahsulotlarning karantin nazorati ostidagi mahsulotlar roʻyxatiga kirmasligi boʻyicha karantin xizmatining elektron tasdigʻining raqami***",
+"code": "KXET",
+"code_ru": "КХЭТ",
+"name_ru": "Номер электронного подтверждения карантинной службы о том, что продукция не включена в перечень продукции, находящейся под карантинным контролем***"
+},
+{
+"n": "872",
+"name": "Diplomatik vakolatxonalar va konsullik muassasalarini Oʻzbekiston Respublikasi Tashqi ishlar vazirligida akkreditatsiya qilinganligini tasdqilovchi hujjat raqami va uning amal qilish muddati",
+"code": "DIPK",
+"code_ru": "ДИПК",
+"name_ru": "Номер документа и срок его действия, подтверждающего аккредитацию дипломатических представительств и консульских учреждений в Министерстве иностранных дел РУз"
+},
+{
+"n": "873",
+"name": "Bojxona toʻlovlarini uchinchi shaxslar tomonidan toʻlab berilishini tasdiqlovchi hujjatning raqami",
+"code": "OP3L",
+"code_ru": "OP3L",
+"name_ru": "Номер документа подтверждающего оплату таможенных платежей третьим лицом"
+},
+{
+"n": "874",
+"name": "Bojxona toʻlovlarini toʻlashning bosh taʼminotining raqami",
+"code": "GENOBES",
+"code_ru": "GENOBES",
+"name_ru": "Номер генерального обеспечения уплаты таможенных платежей"
+},
+{
+"n": "875",
+"name": "Mahsulotlarning (tovar va xizmatlarning) identifikatsiya kodi",
+"code": "MXIK",
+"code_ru": "MXIK",
+"name_ru": "Идентификационный код продукта (товара или услуги) ИКПУ"
+},
+{
+"n": "876",
+"name": "Qishloq xoʻjaligi ekinlari urugʻliklari uchun raqamli QR kodli yorliq jamlanmasi",
+"code": "QRKY",
+"code_ru": "QRKY",
+"name_ru": "Цифровые QR-коды для сбора этикеток на семена сельскохозяйственных культур"
+},
+{
+"n": "877",
+"name": "Bojxona ombori bojxona rejimiga joylashtirilgan tovarni boshqa shaxsga oʻtkazishda subyektlar (rezidentlar) oʻrtasidagi hisob varaq-faktura",
+"code": "BXF",
+"code_ru": "BXF",
+"name_ru": "Счет-фактура между субъектами (резидентами) при передаче товаров, находящихся под таможенным режимом таможенного склада, другому лицу"
+},
+{
+"n": "878",
+"name": "Oʻzbekiston Respublikasi bojxona chegarasi orqali tabiiy gazni magistral gaz oʻtkazish quvurlarida olib oʻtish boʻyicha yigʻma dalolatnoma",
+"code": "SVAKT",
+"code_ru": "SVAKT",
+"name_ru": "Сводный акт о транспортировке природного газа по магистральным газопроводам через таможенную границу РУз"
+},
+{
+"n": "879",
+"name": "Hisob-kitob davrida tabiiy gazni yetkazib berish toʻgʻrisidagi shartnoma tuzuvchining qabul qilish-topshirish dalolatnomasi",
+"code": "AKSG",
+"code_ru": "AKTSG",
+"name_ru": "Сертификат приемки и отгрузки подрядчиком природного газа за расчетный период"
+},
+{
+"n": "880",
+"name": "Gaz transportirovkasi boʻyicha xizmatlar koʻrsatish shartnomasi",
+"code": "GAZSH",
+"code_ru": "GAZSH",
+"name_ru": "Договор об услугах по транспортировке газа"
+},
+{
+"n": "881",
+"name": "Tabiiy gazni oʻlchash joylaridan olingan, olib kirilganligi va chiqilganligini tasdiqlovchi dalolatnomalar",
+"code": "AKS",
+"code_ru": "AKTS",
+"name_ru": "Сертификаты, подтверждающие импорт и экспорт природного газа из точек учета"
+},
+{
+"n": "882",
+"name": "Elektr energiyasining davlatlararo tijorat uzatilishi toʻgʻrisida dalolatnoma",
+"code": "KAKT",
+"code_ru": "KAKT",
+"name_ru": "Закон о межгосударственной коммерческой передаче электроэнергии"
+},
+{
+"n": "883",
+"name": "Elektr energiyasini qabul qilish-topshirish dalolatnomasi",
+"code": "AKTPS",
+"code_ru": "AKTPS",
+"name_ru": "Сертификат приемки и поставки электроэнергии"
+},
+{
+"n": "899",
+"name": "Boshqa hujjatlar",
+"code": "DRGDOK",
+"code_ru": "ДРГДОК",
+"name_ru": "Другие документы"
+},
+{
+"n": "901",
+"name": "Bojxona koʻrigi dalolatnomasi",
+"code": "ATD",
+"code_ru": "АТД",
+"name_ru": "Акт таможенного досмотра"
+},
+{
+"n": "902",
+"name": "Bojxona qiymatini aniqlashning 4-usul asosidagi 6-usulni qoʻllash boʻyicha baholash faoliyati toʻgʻrisidagi qonun hujjatlarida nazarda tutilgan tartibdagi baholash hisoboti",
+"code": "OTCNETOS",
+"code_ru": "OTCНETOS",
+"name_ru": "Отчет об оценке в порядке, предусмотренном законодательством об оценочной деятельности, о применении метода 6 определения таможенной стоимости на основе 4-метода"
+},
+{
+"n": "903",
+"name": "Bojxona qiymatini aniqlashning 4-usul asosidagi 6-usulni qoʻllash boʻyicha ichki bozordagi shakllangan aynan bir xil yoki oʻxshash tovarlarning narxlarini oʻrganish toʻgʻrisida dalolatnoma",
+"code": "AKTRS",
+"code_ru": "AKTRS",
+"name_ru": "Акт об исследовании цен на идентичный или аналогичный товар на внутреннем рынке для применения метода 6 определения таможенной стоимости на основе 4-метода"
+},
+{
+"n": "904",
+"name": "Bojxona qiymatini aniqlash usuli",
+"code": "METOD",
+"code_ru": "МЕТОД",
+"name_ru": "Метод определения таможенной стоимости"
+},
+{
+"n": "905",
+"name": "Tovarlarning vaqtinchalik saqlash va bojxona ombori rejimlari ostida saqlanish sabablari",
+"code": "PXS",
+"code_ru": "ПХС",
+"name_ru": "Причины хранения товаров под таможенными режимами временного хранения и таможенного склада"
+},
+{
+"n": "906",
+"name": "Baholanayotgan tovarni yetkazib berilishiga aloqador boʻlgan uchinchi shaxslar bilan kontraktlar",
+"code": "KNTP",
+"code_ru": "КНТП",
+"name_ru": "Контракты с третьими лицами, связанными с поставкой оцениваемого товара"
+}
+]

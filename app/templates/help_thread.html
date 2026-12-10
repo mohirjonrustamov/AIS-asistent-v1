@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L, tst, act %}
+{% block head %}<div class="sub">#{{ t.id }} · {{ tst(t.status) }}{% if admin_view %} · {{ t.login }}{% endif %}</div><h1>{{ t.subject }}</h1>{% endblock %}
+{% block body %}
+<div class="row">
+<section class="card" style="flex:2 1 480px;display:flex;flex-direction:column;gap:10px">
+  {% for m in msgs %}
+  <div style="align-self:{{ 'flex-end' if m.is_admin == (1 if admin_view else 0) else 'flex-start' }};max-width:85%;border-radius:12px;padding:10px 12px;
+    background:{{ '#FFFBEB' if m.internal else ('#E0F2FE' if m.is_admin == (1 if admin_view else 0) else '#F4F6F8') }};{{ 'border:1px dashed #F59E0B' if m.internal }}">
+    <div class="k">{% if m.internal %}<b data-i18n="hp.internal">Ichki eslatma (mijoz ko'rmaydi)</b> · {% endif %}{% if m.is_admin %}AIS asistent{% elif not admin_view %}{{ L("Siz","Вы") }}{% else %}{{ t.login }}{% endif %} · {{ m.created[:16] }}</div>
+    <div style="white-space:pre-wrap">{{ m.text }}</div>
+    {% if m.file_name %}<a href="/help/file/{{ m.id }}">📎 {{ m.file_name }}</a>{% endif %}
+  </div>{% endfor %}
+  {% if admin_view %}
+  <form method="post" action="/admin/ticket/{{ t.id }}/reply" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px">
+    <textarea name="text" rows="3" data-i18n-ph="hp.reply" placeholder="Javob yozing…"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <input type="file" name="file">
+      <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" name="internal" value="1"> <span data-i18n="hp.internal2">Ichki eslatma</span></label>
+      <select name="status" aria-label="Holat"><option value="" data-ru="— статус —">— holat —</option><option value="jarayonda" data-ru="в работе">jarayonda</option><option value="javob berildi" data-ru="есть ответ">javob berildi</option><option value="yopilgan" data-ru="закрыто">yopilgan</option></select>
+      <button class="btn pri" data-i18n="hp.send">Yuborish</button></div>
+  </form>
+  {% else %}
+  <form method="post" action="/help/{{ t.id }}/reply" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px">
+    <textarea name="text" rows="3" data-i18n-ph="hp.reply" placeholder="Javob yozing…"></textarea>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input type="file" name="file"><button class="btn pri" data-i18n="hp.send">Yuborish</button></div>
+  </form>
+  {% endif %}
+</section>
+<section class="card" style="flex:1 1 300px;display:flex;flex-direction:column;gap:10px">
+  <h2 data-i18n="hp.access">Hujjatlarga kirish</h2>
+  {% if t.job_id %}
+    <div>{% if granted %}<span class="pill p-ok"><span data-i18n="hp.granted">Ruxsat berilgan</span> · {{ t.grant_until[:16] }}</span>{% else %}<span class="pill p-grey" data-i18n="hp.nogrant">Ruxsat berilmagan</span>{% endif %} <span class="k">{{ L("ish","работа") }} #{{ t.job_id }}</span></div>
+    {% if admin_view %}
+      {% if granted %}<a class="btn" href="/admin/job/{{ t.job_id }}?t={{ t.id }}" data-i18n="hp.view">Hujjatlarni ko'rish</a>{% endif %}
+    {% else %}
+      <form method="post" action="/help/{{ t.id }}/grant">{% if granted %}<button class="btn sm" name="on" value="" data-i18n="hp.revoke">Ruxsatni bekor qilish</button>{% else %}<button class="btn sm" name="on" value="1" data-i18n="hp.give">24 soatga ruxsat berish</button>{% endif %}</form>
+    {% endif %}
+  {% else %}<div class="k" data-i18n="hp.nojob2">Murojaat ishga bog'lanmagan</div>{% endif %}
+  <h2 style="margin-top:8px" data-i18n="nav.audit">Jurnal</h2>
+  {% for l in log %}<div class="k">{{ l.created[:16] }} — {{ l.actor }}: {{ act(l.action) }} ({{ l.object }})</div>{% else %}<div class="k">—</div>{% endfor %}
+</section>
+</div>
+{% endblock %}

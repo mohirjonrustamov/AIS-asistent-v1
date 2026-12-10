@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L, tr %}
+{% block head %}<div class="sub">{{ tr(title_sub) }}</div><h1>{{ L("Tayyorlanmoqda…","Подготавливается…") }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="display:flex;flex-direction:column;align-items:center;gap:16px;padding:40px 20px;text-align:center" id="waitbox">
+  {% if j.status == 'xato' %}
+    <div class="errbox" style="max-width:720px">{% set mp = (j.error or '') .split(' / ') %}{{ L(mp[0], mp[1] if mp|length > 1 else mp[0]) }}</div>
+    <a class="btn pri" href="{{ back }}">{{ L("Qayta urinish","Попробовать снова") }}</a>
+  {% else %}
+    <div class="spin" aria-hidden="true"></div>
+    <div style="font-size:16px;font-weight:600">{{ L("Hujjatlar tahlil qilinmoqda","Документы анализируются") }}</div>
+    <div class="k" style="max-width:560px">{{ L("Odatda 1–3 daqiqa. Sahifani yopmang — tayyor bo'lgach o'zi ochiladi. Yopsangiz ham ish to'xtamaydi: keyin «Oxirgi ishlar»dan ochishingiz mumkin.",
+      "Обычно 1–3 минуты. Не закрывайте страницу — она откроется сама, когда всё будет готово. Даже если закроете, работа продолжится: её можно открыть позже из «Последних работ».") }}</div>
+    <div class="k" id="wt">0:00</div>
+    <div class="warn" id="wq" style="display:none;max-width:560px"></div>
+  {% endif %}
+</section>
+{% if j.status != 'xato' %}
+<script>
+(function () {
+  var t0 = Date.now(), el = document.getElementById('wt');
+  setInterval(function () { var s = Math.floor((Date.now() - t0) / 1000); el.textContent = Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }, 1000);
+  function poll() {
+    fetch('/job/{{ j.id }}/status', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.status && d.status !== 'jarayonda') { location.reload(); return; }
+      var q = document.getElementById('wq');
+      if (d.queue > 0) { q.style.display = 'block'; q.textContent = document.documentElement.lang === 'ru'
+          ? 'Сейчас много запросов: в очереди ' + d.queue + '. Ваша работа начнётся автоматически.'
+          : "Hozir so'rovlar ko'p: navbatda " + d.queue + " ta. Ishingiz o'zi boshlanadi."; } else q.style.display = 'none';
+      setTimeout(poll, 3000);
+    }).catch(function () { setTimeout(poll, 5000); });
+  }
+  setTimeout(poll, 3000);
+})();
+</script>
+{% endif %}
+{% endblock %}

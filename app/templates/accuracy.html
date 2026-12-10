@@ -1,0 +1,96 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}
+{% block title %}Ochiq raqamlar — AIS asistent{% endblock %}
+{% block meta %}{{ seo("Ochiq raqamlar — AIS asistent", "AIS asistent raqamlarda: foydalanuvchilar, tayyorlangan va tekshirilgan deklaratsiyalar, TN VED qidiruvlari, bojxona rejimlari va avtomatik testlar.", "/aniqlik") }}{% endblock %}
+{% block headx %}<style>
+.st-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.st .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:rgba(56,189,248,.12);color:var(--acc);margin-bottom:14px}
+.st .v{font-size:42px;font-weight:800;letter-spacing:-.02em;line-height:1;font-variant-numeric:tabular-nums}
+.st .k{margin-top:8px;color:var(--muted);font-size:14px;line-height:1.4}
+.st.hero{grid-column:span 2;background:radial-gradient(420px 200px at 0% 0%,rgba(56,189,248,.18),transparent 70%),var(--bg2)}
+.st.hero .v{font-size:64px}
+.st.wide{grid-column:1/-1}
+.st-h{margin:34px 0 6px;font-size:22px}.st-sub{margin:0 0 14px;color:var(--muted);font-size:14.5px}
+.wk{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:180px}
+.wk div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+.wk b{font-size:12px;font-variant-numeric:tabular-nums;font-weight:600}
+.wk i{display:block;width:100%;max-width:38px;border-radius:4px 4px 0 0;background:var(--acc);min-height:2px}
+.wk div:hover i{background:var(--acc-d)}
+.wk span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.rg{width:100%;border-collapse:collapse;font-size:14.5px}
+.rg th{text-align:left;font-weight:600;color:var(--muted);font-size:12.5px;padding:0 10px 10px;border-bottom:1px solid var(--line)}
+.rg td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.rg tr:last-child td{border-bottom:0}.rg tbody tr:hover td{background:rgba(148,163,184,.05)}
+.rg .cd{font-family:var(--mono);font-size:13px;white-space:nowrap;color:var(--acc)}
+.rg .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.rg .z{color:var(--muted);font-weight:400}
+.rg .br{width:28%}.rg .tr{height:10px;border-radius:4px;background:var(--line);display:flex;overflow:hidden;gap:2px}
+.rg .tr i{display:block;height:100%;background:var(--acc)}.rg .tr i.p{background:#a78bfa}
+.rg .dt{display:none;width:10px;height:10px;border-radius:3px}
+.lg-k{display:flex;gap:16px;font-size:13px;color:var(--muted);margin:0 0 12px}.lg-k i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media (max-width:900px){.st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.st .v{font-size:34px}.st.hero .v{font-size:48px}
+.wk{gap:4px;height:150px}.wk b{font-size:10px}.wk span{font-size:9px}.rg .br,.rg .hm{display:none}.rg .dt{display:inline-block}.rg .cd{white-space:normal;font-size:12px}.rg td:nth-child(2){word-break:break-word}.rg{font-size:13.5px}.rg td,.rg th{padding-left:6px;padding-right:6px}}
+</style>{% endblock %}
+{% macro tile(v, k, icon, cls="") %}<section class="card st {{ cls }}"><div class="ic">{{ icon|safe }}</div><div class="v" data-n="{{ v }}">{{ "{:,}".format(v).replace(",", " ") }}</div><div class="k">{{ k }}</div></section>{% endmacro %}
+{% set I_U = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>' %}
+{% set I_P = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>' %}
+{% set I_D = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 15l2 2 4-4"/></svg>' %}
+{% set I_S = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>' %}
+{% set I_A = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></svg>' %}
+{% set I_C = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>' %}
+{% set I_T = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>' %}
+{% set I_X = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>' %}
+{% block body %}
+<div class="rv">
+<span class="kicker">{{ L("Ochiq raqamlar","Открытые цифры") }}</span>
+<h1>{{ L("AIS asistent raqamlarda","AIS asistent в цифрах") }}</h1>
+<p class="lead">{{ L("Raqamlar servis bazasidan avtomatik olinadi va sahifa har ochilganda yangilanadi.","Цифры берутся из базы сервиса автоматически и обновляются при каждом открытии страницы.") }}</p>
+</div>
+
+<div class="st-grid rv">
+  {{ tile(st.decl_all, L("tayyorlangan va tekshirilgan deklaratsiya","подготовленных и проверенных деклараций"), I_D, "hero") }}
+  {{ tile(st.actions, L("jami bajarilgan amal","всего выполнено действий"), I_A, "hero") }}
+  {{ tile(st.users, L("ro'yxatdan o'tgan foydalanuvchi","зарегистрированных пользователей"), I_U) }}
+  {{ tile(st.paid, L("to'lov qilgan foydalanuvchi","оплативших пользователей"), I_P) }}
+  {{ tile(st.tested, L("sinovdan o'tkazilgan deklaratsiya (AIS qabul qilgan) — " ~ st.verified ~ " tasi to'liq mos","деклараций прошли испытание (принятые АИС) — " ~ st.verified ~ " полностью совпали"), I_C) }}
+  {{ tile(st.decl, L("servisda tayyorlangan deklaratsiya","деклараций подготовлено в сервисе"), I_D) }}
+  {{ tile(st.xml, L("AIS uchun yuklab olingan XML","XML выгружено для АИС"), I_X) }}
+  {{ tile(st.tnved, L("TN VED kod qidiruvi","поисков кода ТН ВЭД"), I_S) }}
+  {{ tile(st.check + st.tranzit, L("hujjat tekshiruvi va tranzit","проверок документов и транзитов"), I_T) }}
+  {{ tile(t.tests, L("avtomatik test — har yangilanishdan oldin","автоматических тестов — перед каждым обновлением"), I_C) }}
+  {{ tile(st.tested + t.tests, L("jami sinov: deklaratsiyalar va avtomatik testlar","всего испытаний: декларации и автотесты"), I_C, "hero wide") }}
+</div>
+
+<h2 class="st-h rv">{{ L("Bojxona rejimlari","Таможенные режимы") }}</h2>
+<p class="st-sub rv">{{ L("Servis qo'llab-quvvatlaydigan barcha rejimlar va har biri bo'yicha deklaratsiyalar soni.","Все режимы, которые поддерживает сервис, и число деклараций по каждому.") }}</p>
+<section class="card rv">
+  <div class="lg-k"><span><i style="background:var(--acc)"></i>{{ L("Tekshirilgan","Проверено") }}</span><span><i style="background:#a78bfa"></i>{{ L("Servisda tayyorlangan","Подготовлено в сервисе") }}</span></div>
+  <table class="rg"><thead><tr><th>{{ L("Kod","Код") }}</th><th>{{ L("Rejim","Режим") }}</th><th class="br"></th><th class="n"><i class="dt" style="background:var(--acc)"></i><span class="hm">{{ L("Tekshirilgan","Проверено") }}</span></th><th class="n"><i class="dt" style="background:#a78bfa"></i><span class="hm">{{ L("Tayyorlangan","Подготовлено") }}</span></th></tr></thead>
+  <tbody>{% for r in st.regimes %}<tr title="{{ r.code }}: {{ r.ver }} / {{ r.prep }}">
+    <td class="cd">{{ r.code }}</td><td>{{ L(r.uz, r.ru) }}</td>
+    <td class="br"><div class="tr">{% if r.ver %}<i style="width:{{ (r.ver / st.reg_max * 100)|round(1) }}%"></i>{% endif %}{% if r.prep %}<i class="p" style="width:{{ [(r.prep / st.reg_max * 100)|round(1), 1.5]|max }}%"></i>{% endif %}</div></td>
+    <td class="n {{ 'z' if not r.ver }}">{{ r.ver or "—" }}</td><td class="n {{ 'z' if not r.prep }}">{{ r.prep or "—" }}</td></tr>{% endfor %}</tbody></table>
+</section>
+
+<h2 class="st-h rv">{{ L("Haftalik faollik","Активность по неделям") }}</h2>
+<p class="st-sub rv">{{ L("Servisda har haftada bajarilgan amallar (oxirgi 12 hafta)","Действия в сервисе за каждую неделю (последние 12 недель)") }}</p>
+<section class="card rv">
+  <div class="wk">{% for d, n in st.weeks %}<div title="{{ d }}: {{ n }}"><b>{{ n if n else "" }}</b><i style="height:{{ (n / st.wmax * 100)|round(1) if n else 0 }}%"></i><span>{{ d }}</span></div>{% endfor %}</div>
+</section>
+
+<section class="cta-band rv">
+  <h2>{{ L("O'z hujjatlaringizda sinab ko'ring","Проверьте на своих документах") }}</h2>
+  <p>{{ L("Birinchi 5 ta amal bepul.","Первые 5 действий бесплатно.") }}</p>
+  <a class="btn pri" href="/register">{{ L("Bepul boshlash","Начать бесплатно") }} →</a>
+</section>
+{% endblock %}
+{% block js %}<script>
+(function () {
+  var els = document.querySelectorAll('.st .v[data-n]');
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target);
+    var el = e.target, n = +el.dataset.n, t0 = performance.now();
+    (function f(t) { var k = Math.min(1, (t - t0) / 900), v = Math.round(n * (1 - Math.pow(1 - k, 3)));
+      el.textContent = v.toLocaleString('ru-RU').replace(/ /g, ' '); if (k < 1) requestAnimationFrame(f); })(t0); }); });
+  els.forEach(function (el) { io.observe(el); });
+})();
+</script>{% endblock %}

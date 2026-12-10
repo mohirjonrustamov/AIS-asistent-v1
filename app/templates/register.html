@@ -1,0 +1,78 @@
+{% from "_jobstatus.html" import tr, L %}{% from "_seo.html" import seo %}<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{% if request.url.path == '/register' %}<title>Ro'yxatdan o'tish — AIS asistent (BYD XML)</title>{{ seo("Ro'yxatdan o'tish — AIS asistent", "AIS asistent'da ro'yxatdan o'ting: hujjatlardan bojxona deklaratsiyasi XML faylini tayyorlash xizmati.", "/register") }}{% else %}<title>Parolni tiklash — AIS asistent</title>{{ seo("Parolni tiklash — AIS asistent", "AIS asistent akkaunti parolini tiklash.", request.url.path, False) }}{% endif %}<link rel="stylesheet" href="/static/style.css?v=20261120b"><script src="/static/i18n.js?v=20261120b"></script></head>
+<body><div class="center"><div class="card">
+<div class="logo" style="color:var(--ink);padding:0"><b style="color:#fff">A</b> AIS asistent</div>
+{% if flash %}<div class="flash {{ flash.kind }}">{{ tr(flash.msg) }}</div>{% endif %}
+
+{% if not open %}
+  <h1 style="margin:0;font-size:20px">{{ L("Ro'yxatdan o'tish hozircha yopiq","Регистрация временно закрыта") }}</h1>
+  <div class="k">{{ L("Akkaunt olish uchun administrator bilan bog'laning.","Для получения аккаунта свяжитесь с администратором.") }}</div>
+  <a class="btn" href="/login">{{ L("← Kirish","← Вход") }}</a>
+
+{% elif step == 'form' and nocode %}
+  <h1 style="margin:0;font-size:20px">{{ L("Ro'yxatdan o'tish","Регистрация") }}</h1>
+  <form method="post" action="/register" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">{{ L("Ism familiya","Имя и фамилия") }}<input name="name" required maxlength="80" value="{{ f.name or '' }}" autocomplete="name"></label>
+    <label class="f">{{ L("Tashkilot (ixtiyoriy)","Организация (необязательно)") }}<input name="org" maxlength="120" value="{{ f.org or '' }}" autocomplete="organization"></label>
+    <label class="f">{{ L("Login (lotin harflari, kamida 3 belgi)","Логин (латиницей, не менее 3 символов)") }}<input name="login" required minlength="3" maxlength="32" pattern="[A-Za-z][A-Za-z0-9_.\-]{2,31}" value="{{ f.login or '' }}" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
+    <label class="f">{{ L("Telefon (ixtiyoriy, aloqa uchun)","Телефон (необязательно, для связи)") }}<input name="phone" inputmode="tel" placeholder="+998 90 123 45 67" value="{{ f.phone or '' }}" autocomplete="tel"></label>
+    <label class="f">{{ L("Parol (kamida 8 belgi)","Пароль (не менее 8 символов)") }}<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="f">{{ L("Parol yana bir bor","Повторите пароль") }}<input name="password2" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="switch" style="font-weight:500;color:var(--ink)"><input type="checkbox" name="agree" value="1" required> <span>{{ L("Men ","Я принимаю ") }}<a href="/oferta" target="_blank">{{ L("ommaviy oferta","публичную оферту") }}</a>{{ L(" va "," и ") }}<a href="/maxfiylik" target="_blank">{{ L("maxfiylik siyosati","политику конфиденциальности") }}</a>{{ L("ni qabul qilaman, hujjatlarim tahlil uchun xorijiy AI xizmatiga uzatilishiga roziman"," и согласен на передачу моих документов зарубежному ИИ-сервису для анализа") }}</span></label>
+    <button class="btn pri">{{ L("Ro'yxatdan o'tish","Зарегистрироваться") }}</button>
+  </form>
+  <a class="k" href="/login">{{ L("Akkauntingiz bormi? Kirish","Уже есть аккаунт? Войти") }}</a>
+
+{% elif step == 'form' %}
+  <h1 style="margin:0;font-size:20px">{{ L("Ro'yxatdan o'tish","Регистрация") }}</h1>
+  <div class="k">{{ L("Telefon raqamingizga Telegram orqali 6 xonali kod keladi.","На ваш номер придёт 6-значный код в Telegram.") }}</div>
+  <form method="post" action="/register" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">{{ L("Ism familiya","Имя и фамилия") }}<input name="name" required maxlength="80" value="{{ f.name or '' }}" autocomplete="name"></label>
+    <label class="f">{{ L("Tashkilot (ixtiyoriy)","Организация (необязательно)") }}<input name="org" maxlength="120" value="{{ f.org or '' }}" autocomplete="organization"></label>
+    <label class="f">{{ L("Telefon (Telegram ochilgan raqam)","Телефон (номер с Telegram)") }}<input name="phone" required inputmode="tel" placeholder="+998 90 123 45 67" value="{{ f.phone or '' }}" autocomplete="tel"></label>
+    <label class="f">{{ L("Parol (kamida 8 belgi)","Пароль (не менее 8 символов)") }}<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="f">{{ L("Parol yana bir bor","Повторите пароль") }}<input name="password2" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="switch" style="font-weight:500;color:var(--ink)"><input type="checkbox" name="agree" value="1" required> <span>{{ L("Men ","Я принимаю ") }}<a href="/oferta" target="_blank">{{ L("ommaviy oferta","публичную оферту") }}</a>{{ L(" va "," и ") }}<a href="/maxfiylik" target="_blank">{{ L("maxfiylik siyosati","политику конфиденциальности") }}</a>{{ L("ni qabul qilaman, hujjatlarim tahlil uchun xorijiy AI xizmatiga uzatilishiga roziman"," и согласен на передачу моих документов зарубежному ИИ-сервису для анализа") }}</span></label>
+    <button class="btn pri">{{ L("Kod olish","Получить код") }}</button>
+  </form>
+  <a class="k" href="/login">{{ L("Akkauntingiz bormi? Kirish","Уже есть аккаунт? Войти") }}</a>
+
+{% elif step in ('code','reset','verify_code') %}
+  <h1 style="margin:0;font-size:20px">{{ L("Tasdiqlash kodi","Код подтверждения") }}</h1>
+  <div class="k">{{ L("Kod Telegram'dagi «Verification Codes» chatiga yuborildi: ","Код отправлен в чат «Verification Codes» в Telegram: ") }}<b>{{ phone_m }}</b></div>
+  <form method="post" action="{{ action }}" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">{{ L("6 xonali kod","6-значный код") }}<input name="code" required autofocus inputmode="numeric" autocomplete="one-time-code" maxlength="8" style="font-size:20px;letter-spacing:.3em"></label>
+    {% if step == 'reset' %}
+    <label class="f">{{ L("Yangi parol (kamida 8 belgi)","Новый пароль (не менее 8 символов)") }}<input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+    <label class="f">{{ L("Yangi parol yana bir bor","Повторите новый пароль") }}<input name="password2" type="password" minlength="8" required autocomplete="new-password"></label>
+    {% endif %}
+    <button class="btn pri">{{ L("Tasdiqlash","Подтвердить") }}</button>
+  </form>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <form method="post" action="{{ resend }}"><button class="btn sm" id="rs" {{ 'disabled' if wait }}>{{ L("Kodni qayta yuborish","Отправить код ещё раз") }}{% if wait %}<span id="wsw"> (<span id="ws">{{ wait }}</span>)</span>{% endif %}</button></form>
+    {% if step == 'verify_code' %}<form method="post" action="/verify-phone/change"><button class="btn sm">{{ L("Raqamni o'zgartirish","Изменить номер") }}</button></form>
+    {% else %}<a class="k" href="{{ '/forgot' if step == 'reset' else '/register' }}">{{ L("← Raqamni o'zgartirish","← Изменить номер") }}</a>{% endif %}
+  </div>
+  <div class="k">{{ L("Kod 5 daqiqa amal qiladi. Kelmasa: Telegram shu raqamda ochilganini tekshiring.","Код действует 5 минут. Если не пришёл — проверьте, что Telegram открыт на этом номере.") }}</div>
+  {% if wait %}<script>(function(){var n={{ wait }},s=document.getElementById('ws'),w=document.getElementById('wsw'),b=document.getElementById('rs');var t=setInterval(function(){n--;s.textContent=n;if(n<=0){clearInterval(t);b.disabled=false;w.remove();}},1000);})();</script>{% endif %}
+
+{% elif step == 'forgot' %}
+  <h1 style="margin:0;font-size:20px">{{ L("Parolni tiklash","Восстановление пароля") }}</h1>
+  <div class="k">{{ L("Akkauntga bog'langan telefon raqamini kiriting — Telegram'ga kod keladi.","Введите номер, привязанный к аккаунту, — код придёт в Telegram.") }}</div>
+  <form method="post" action="/forgot" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">{{ L("Telefon","Телефон") }}<input name="phone" required inputmode="tel" placeholder="+998 90 123 45 67" autocomplete="tel"></label>
+    <button class="btn pri">{{ L("Kod olish","Получить код") }}</button>
+  </form>
+  <a class="k" href="/login">{{ L("← Kirish","← Вход") }}</a>
+
+{% elif step == 'verify_phone' %}
+  <h1 style="margin:0;font-size:20px">{{ L("Telefonni tasdiqlang","Подтвердите телефон") }}</h1>
+  <div class="k">{{ L("Xavfsizlik uchun akkauntingizni Telegram ochilgan telefon raqamiga bog'lang. Bu bir marta qilinadi.","В целях безопасности привяжите аккаунт к номеру с Telegram. Это делается один раз.") }}</div>
+  <form method="post" action="/verify-phone" style="display:flex;flex-direction:column;gap:12px">
+    <label class="f">{{ L("Telefon","Телефон") }}<input name="phone" required inputmode="tel" placeholder="+998 90 123 45 67" value="{{ cur }}" autocomplete="tel"></label>
+    <button class="btn pri">{{ L("Kod olish","Получить код") }}</button>
+  </form>
+  <a class="k" href="/logout">{{ L("Chiqish","Выход") }}</a>
+{% endif %}
+<div class="lang" style="align-self:center"><button type="button" data-lang="uz" onclick="setLang('uz')">UZ</button><button type="button" data-lang="ru" onclick="setLang('ru')">RU</button></div>
+</div></div></body></html>

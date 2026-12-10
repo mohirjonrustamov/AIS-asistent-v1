@@ -1,0 +1,34 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ L("/darslik sahifasi va sahifalardagi «▶ Video» tugmasi","Страница /darslik и кнопка «▶ Видео» на страницах") }}</div><h1>{{ L("Video darsliklar","Видеоуроки") }}</h1>{% endblock %}
+{% block body %}
+<form class="card" method="post" action="/admin/videos/upload" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+  <h2>{{ L("Yangi video","Новое видео") }}</h2>
+  <div class="row">
+    <label class="f">{{ L("Sarlavha (uz)","Заголовок (uz)") }}<input name="title_uz" required maxlength="120"></label>
+    <label class="f">{{ L("Sarlavha (ru)","Заголовок (ru)") }}<input name="title_ru" maxlength="120"></label>
+  </div>
+  <div class="row">
+    <label class="f">{{ L("Izoh (uz)","Описание (uz)") }}<textarea name="desc_uz" rows="2"></textarea></label>
+    <label class="f">{{ L("Izoh (ru)","Описание (ru)") }}<textarea name="desc_ru" rows="2"></textarea></label>
+  </div>
+  <div class="row">
+    <label class="f">{{ L("Qaysi sahifalarda ko'rinadi (bo'sh joy bilan; masalan: /decl/new /companies)","На каких страницах (через пробел; например: /decl/new /companies)") }}<input name="pages" placeholder="/decl/new"></label>
+    <label class="f">{{ L("Tartib","Порядок") }}<input name="order" type="number" value="50"></label>
+  </div>
+  <label class="f">MP4 / WEBM ({{ L("400 MB gacha","до 400 МБ") }})<input type="file" name="file" required accept=".mp4,.webm,video/mp4,video/webm"></label>
+  <button class="btn pri" style="align-self:flex-start">{{ L("Yuklash","Загрузить") }}</button>
+</form>
+{% for v in vids %}
+<form class="card" method="post" action="/admin/videos/{{ v.slug }}" style="display:flex;flex-direction:column;gap:10px;max-width:900px">
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start">
+    <video src="/video/{{ v.slug }}" controls preload="metadata" style="width:280px;border-radius:10px;background:#000"></video>
+    <div style="flex:1 1 300px;display:flex;flex-direction:column;gap:8px">
+      <div class="row"><label class="f">uz<input name="title_uz" value="{{ v.title_uz }}"></label><label class="f">ru<input name="title_ru" value="{{ v.title_ru }}"></label></div>
+      <div class="row"><label class="f">{{ L("Izoh uz","Описание uz") }}<textarea name="desc_uz" rows="2">{{ v.desc_uz }}</textarea></label><label class="f">{{ L("Izoh ru","Описание ru") }}<textarea name="desc_ru" rows="2">{{ v.desc_ru }}</textarea></label></div>
+      <div class="row"><label class="f">{{ L("Sahifalar","Страницы") }}<input name="pages" value="{{ v.pages }}"></label><label class="f">{{ L("Tartib","Порядок") }}<input name="order" type="number" value="{{ v.order }}"></label></div>
+      <div style="display:flex;gap:8px"><button class="btn pri" name="action" value="save">{{ L("Saqlash","Сохранить") }}</button><button class="btn" name="action" value="delete" onclick="return confirm('O\'chirilsinmi? / Удалить?')">{{ L("O'chirish","Удалить") }}</button><a class="btn" href="/darslik?v={{ v.slug }}" target="_blank">/darslik</a></div>
+    </div>
+  </div>
+</form>
+{% endfor %}
+{% endblock %}

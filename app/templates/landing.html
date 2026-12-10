@@ -1,0 +1,606 @@
+{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bojxona deklaratsiyasi XML hujjatlardan — AIS asistent</title>
+{{ seo("Bojxona deklaratsiyasi XML hujjatlardan — AIS asistent",
+       "Invoys, CMR va tranzit hujjatlaridan AIS «Декларант» uchun BYD XML: 21 rejim, 2773-son yo'riqnoma, TN VED, to'lovlar. Bepul sinab ko'ring.",
+       "/") }}
+<link rel="preload" href="/static/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/static/i18n.js?v=20261202b"></script>
+<script type="application/ld+json">{{ ld_json | safe }}</script>
+<style>
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/static/fonts/manrope-cyrillic-wght-normal.woff2) format("woff2-variations");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/static/fonts/manrope-latin-ext-wght-normal.woff2) format("woff2-variations");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Manrope";font-style:normal;font-display:swap;font-weight:200 800;src:url(/static/fonts/manrope-latin-wght-normal.woff2) format("woff2-variations");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"JetBrains Mono";font-style:normal;font-display:swap;font-weight:100 800;src:url(/static/fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2-variations")}
+
+:root{--bg:#060A13;--bg2:#0B1220;--line:rgba(148,163,184,.14);--ink:#E8EEF6;--muted:#8A9BB0;--acc:#38BDF8;--acc-d:#0EA5E9;--ok:#34D399;
+  --ease:cubic-bezier(.2,.7,.2,1);--r:20px;--sans:"Manrope",system-ui,"Segoe UI",Roboto,Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html[lang=ru] .t-uz{display:none} html:not([lang=ru]) .t-ru{display:none}
+a{color:inherit;text-decoration:none}
+::selection{background:rgba(56,189,248,.35)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* fon: to'r + aurora */
+.bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.bgfx .grid{position:absolute;inset:-2px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);-webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 75%);opacity:.55}
+.bgfx .orb{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform}
+.bgfx .o1{width:620px;height:620px;left:-160px;top:-220px;background:radial-gradient(circle,rgba(56,189,248,.55),transparent 65%);animation:drift 18s var(--ease) infinite alternate}
+.bgfx .o2{width:520px;height:520px;right:-140px;top:120px;background:radial-gradient(circle,rgba(14,165,233,.35),transparent 65%);animation:drift 22s var(--ease) infinite alternate-reverse}
+@keyframes drift{to{transform:translate(80px,60px) scale(1.12)}}
+
+/* header */
+.nav{position:sticky;top:0;z-index:20;backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);background:rgba(6,10,19,.55);border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+.nav.scrolled{border-bottom-color:var(--line);background:rgba(6,10,19,.82)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px;gap:12px}
+.brand{white-space:nowrap;display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;letter-spacing:-.01em}
+.brand i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;color:#04121c;background:linear-gradient(135deg,#7DD3FC,var(--acc) 55%,var(--acc-d));box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 8px 24px -8px rgba(56,189,248,.7)}
+.nav nav{display:flex;align-items:center;gap:10px}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:rgba(255,255,255,.03)}
+.lang button{all:unset;cursor:pointer;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;color:var(--muted);transition:.25s}
+.lang button.on{background:var(--ink);color:var(--bg)}
+
+/* tugmalar */
+.btn{position:relative;display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:15px;padding:13px 22px;border-radius:999px;border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.03);
+  transition:transform .35s var(--ease),border-color .3s,background .3s,box-shadow .35s;overflow:hidden;isolation:isolate;white-space:nowrap}
+.btn:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.6)}
+.btn.sm{padding:8px 15px;font-size:13px}
+.btn.pri{background:var(--acc);border-color:transparent;color:#03131f;box-shadow:0 10px 30px -10px rgba(56,189,248,.8),0 0 0 1px rgba(255,255,255,.2) inset}
+.btn.pri:hover{box-shadow:0 16px 40px -10px rgba(56,189,248,.95),0 0 0 1px rgba(255,255,255,.3) inset}
+.btn.pri::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .8s var(--ease)}
+.btn.pri:hover::after{transform:translateX(120%)}
+.btn .arr{transition:transform .35s var(--ease)} .btn:hover .arr{transform:translateX(4px)}
+
+/* hero */
+.hero{padding:72px 0 40px;overflow-x:clip}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:56px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--ink);padding:6px 14px 6px 6px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03)}
+.badge b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:rgba(52,211,153,.14);color:var(--ok);padding:3px 9px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
+.badge b::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(52,211,153,.7);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+h1{font-size:clamp(36px,5.2vw,64px);line-height:1.06;letter-spacing:-.035em;font-weight:800;margin:22px 0 20px}
+h1 .grad{display:inline-block;padding-bottom:.06em;background:linear-gradient(100deg,#E0F2FE 0%,var(--acc) 45%,#7DD3FC 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rot,.js .rot.w{display:grid;justify-items:start}
+.rot > span{grid-area:1/1;opacity:0;transform:translateY(55%);filter:blur(6px);transition:opacity .6s var(--ease),transform .6s var(--ease),filter .6s var(--ease);white-space:nowrap;color:var(--acc)}
+.rot > span.on{opacity:1;transform:none;filter:none}
+.rot > span.out{opacity:0;transform:translateY(-55%);filter:blur(6px)}
+.lead{font-size:18px;color:var(--muted);max-width:560px;margin:0 0 32px}
+.lead strong{color:var(--ink);font-weight:600}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.chips{display:flex;gap:18px;flex-wrap:wrap;margin-top:28px;color:var(--muted);font-size:13.5px}
+.chips span{display:inline-flex;align-items:center;gap:7px}
+.chips svg{color:var(--ok);flex:none}
+
+/* jonli demo */
+.demo{position:relative;perspective:1400px}
+.demo::before{content:"";position:absolute;inset:8% -4% -6% 8%;background:radial-gradient(closest-side,rgba(56,189,248,.35),transparent);filter:blur(40px);z-index:-1}
+.win{border-radius:22px;background:linear-gradient(180deg,rgba(17,27,46,.92),rgba(9,15,27,.95));border:1px solid rgba(148,163,184,.2);box-shadow:0 40px 120px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04) inset;
+  transform:rotateY(-8deg) rotateX(4deg);transition:transform .8s var(--ease);overflow:hidden}
+.demo:hover .win{transform:rotateY(0) rotateX(0)}
+.win .bar{display:flex;align-items:center;gap:7px;padding:13px 16px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#334155}
+.win .bar i:nth-child(1){background:#F87171}.win .bar i:nth-child(2){background:#FBBF24}.win .bar i:nth-child(3){background:#34D399}
+.win .bar span{margin-left:10px;font-family:var(--mono)}
+.win .body{padding:18px;display:grid;gap:14px;min-height:400px}
+.docs{display:flex;gap:8px;flex-wrap:wrap}
+.doc{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11.5px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.03);opacity:0;transform:translateY(10px) scale(.96);transition:.5s var(--ease)}
+.doc.in{opacity:1;transform:none}
+.doc.done{border-color:rgba(52,211,153,.4)}
+.doc em{font-style:normal;font-size:10px;padding:2px 6px;border-radius:6px;background:rgba(56,189,248,.15);color:var(--acc)}
+.doc.done em{background:rgba(52,211,153,.15);color:var(--ok)}
+.scan{position:relative;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.scan b{position:absolute;inset:0;width:0;background:linear-gradient(90deg,var(--acc-d),var(--acc),#A5F3FC);box-shadow:0 0 18px var(--acc)}
+.fields{display:grid;gap:7px}
+.f{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid transparent;transition:border-color .4s,background .4s}
+.f.act{border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.06)}
+.f .n{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;padding:3px 0;border-radius:6px;background:rgba(255,255,255,.05)}
+.f .v{font-family:var(--mono);font-size:12.5px;min-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.f .v::after{content:"";display:inline-block;width:7px;height:14px;margin-left:2px;vertical-align:-2px;background:var(--acc);opacity:0}
+.f.act .v::after{opacity:1;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.xml{font-family:var(--mono);font-size:11.5px;line-height:1.7;background:#050913;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:118px;color:#94A3B8;overflow:hidden}
+.xml div{opacity:0;transform:translateX(-6px);transition:.35s var(--ease);white-space:nowrap}
+.xml div.in{opacity:1;transform:none}
+.xml .t{color:#7DD3FC}.xml .a{color:#FDE68A}.xml .s{color:#86EFAC}
+.ready{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-radius:12px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.35);color:var(--ok);font-weight:700;font-size:13.5px;
+  opacity:0;transform:translateY(8px) scale(.98);transition:.5s var(--ease)}
+.ready.in{opacity:1;transform:none}
+.ready small{font-family:var(--mono);font-weight:500;color:#A7F3D0}
+.float{position:absolute;z-index:2;font-size:12.5px;font-weight:700;padding:9px 13px;border-radius:12px;background:rgba(15,23,42,.92);border:1px solid rgba(148,163,184,.22);box-shadow:0 20px 40px -14px rgba(0,0,0,.7);display:flex;align-items:center;gap:8px;animation:bob 6s ease-in-out infinite;backdrop-filter:blur(8px)}
+.float.f1{left:-30px;top:-18px}.float.f2{right:-26px;bottom:-16px;animation-delay:-3s}
+.float .dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.float.f2 .dot{background:var(--ok)}
+@keyframes bob{50%{transform:translateY(-10px)}}
+
+/* raqamlar */
+.stats{margin:56px 0 0;display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.02);overflow:hidden}
+.stats div{padding:24px 26px;border-left:1px solid var(--line)}
+.stats div:first-child{border-left:0}
+.stats b{display:block;font-size:40px;font-weight:800;letter-spacing:-.03em;line-height:1.1;background:linear-gradient(180deg,#fff,#9FB3C8);-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums}
+.stats span{color:var(--muted);font-size:14px}
+
+/* bo'limlar */
+section.s{padding:110px 0 0}
+.kicker{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin-bottom:14px}
+h2{font-size:clamp(28px,3.6vw,44px);line-height:1.1;letter-spacing:-.03em;font-weight:800;margin:0 0 14px;max-width:760px}
+.sub{color:var(--muted);font-size:17px;max-width:640px;margin:0 0 44px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{position:relative;padding:28px;border-radius:var(--r);background:var(--bg2);border:1px solid var(--line);overflow:hidden;transition:transform .45s var(--ease),border-color .4s,opacity .8s var(--ease),filter .8s var(--ease)}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(380px circle at var(--x,50%) var(--y,0%),rgba(56,189,248,.13),transparent 45%);opacity:0;transition:opacity .4s}
+.card:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.35)}
+.card:hover::before{opacity:1}
+.card .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);color:var(--acc);margin-bottom:20px;transition:transform .5s var(--ease)}
+.card:hover .ic{transform:rotate(-6deg) scale(1.06)}
+.card h3{margin:0 0 8px;font-size:18px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.card.big{grid-column:span 2;display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:center}
+.mini{font-family:var(--mono);font-size:12px;border-radius:14px;border:1px solid var(--line);background:#050913;padding:14px}
+.mini .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.mini .row:last-child{border:0}
+.mini .row span{color:var(--muted)} .mini .ok{color:var(--ok);font-weight:600}
+
+/* qadamlar */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;position:relative;counter-reset:s;list-style:none;margin:0;padding:0}
+.steps::before{content:"";position:absolute;left:24px;right:24px;top:24px;height:2px;background:var(--line)}
+.steps::after{content:"";position:absolute;left:24px;top:24px;height:2px;width:calc((100% - 48px) * var(--p,0));background:linear-gradient(90deg,var(--acc-d),var(--acc));box-shadow:0 0 14px var(--acc);transition:width 1.8s var(--ease)}
+.steps li{counter-increment:s;position:relative;padding-top:70px}
+.steps li::before{content:counter(s,decimal-leading-zero);position:absolute;top:0;left:0;width:50px;height:50px;border-radius:50%;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:14px;background:var(--bg);border:1px solid rgba(56,189,248,.45);color:var(--acc);z-index:1;box-shadow:0 0 0 6px var(--bg)}
+.steps h3{margin:0 0 6px;font-size:17px}
+.steps p{margin:0;color:var(--muted);font-size:14.5px}
+
+/* rejimlar lentasi */
+.marq{overflow:hidden;margin-top:34px;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.marq .tr{display:flex;gap:10px;width:max-content;animation:mq 60s linear infinite}
+.marq:hover .tr{animation-play-state:paused}
+.marq + .marq{margin-top:10px}
+.marq + .marq .tr{animation-direction:reverse;animation-duration:70s}
+.pill{font-size:14px;font-weight:600;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.03);white-space:nowrap;transition:.3s}
+.pill:hover{border-color:var(--acc)}
+.pill b{font-family:var(--mono);color:var(--acc);margin-right:8px;font-weight:700}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* ishonch */
+.trust{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.trust .card{display:flex;gap:18px}
+.trust .card .ic{flex:0 0 46px;margin:0}
+
+/* narxlar */
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.price .card .v{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:8px 0}
+.price .card .k{color:var(--muted);font-size:14px}
+
+/* FAQ */
+.faq{max-width:860px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 0;font-weight:700;font-size:17px;transition:color .3s}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:var(--acc)}
+.faq summary i{flex:0 0 30px;height:30px;border-radius:50%;border:1px solid var(--line);position:relative;transition:transform .45s var(--ease),border-color .3s}
+.faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:1.6px;background:currentColor;transform:translate(-50%,-50%)}
+.faq summary i::after{transform:translate(-50%,-50%) rotate(90deg)}
+.faq details[open] summary i{transform:rotate(45deg);border-color:var(--acc);color:var(--acc)}
+.faq .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
+.faq details.op .ans{grid-template-rows:1fr}
+.no-js .faq details[open] .ans,html:not(.js) .faq details[open] .ans{grid-template-rows:1fr}
+.faq .ans > div{overflow:hidden}
+.faq .ans p{margin:0 0 22px;color:var(--muted);max-width:720px}
+
+/* yakuniy CTA */
+.final{margin:120px 0 0;position:relative;border-radius:28px;padding:72px 32px;text-align:center;overflow:hidden;border:1px solid rgba(56,189,248,.3);
+  background:radial-gradient(600px 260px at 50% 0%,rgba(56,189,248,.28),transparent 70%),linear-gradient(180deg,#0B1628,#070C17)}
+.final h2{margin:0 auto 14px}
+.final p{color:var(--muted);margin:0 auto 30px;max-width:560px}
+.final .cta{justify-content:center}
+footer{margin-top:80px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a:hover{color:var(--ink)}
+
+/* paydo bo'lish */
+.js .rv{opacity:0;transform:translateY(24px);filter:blur(6px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease);transition-delay:var(--d,0s)}
+.js .rv.in{opacity:1;transform:none;filter:none}
+.js .card.rv.in{transition-delay:0s}
+.js .w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(8px);animation:wIn .9s var(--ease) forwards;animation-delay:calc(var(--i) * 55ms + .1s)}
+@keyframes wIn{to{opacity:1;transform:none;filter:none}}
+
+@media (max-width:980px){
+  .hero .top{grid-template-columns:minmax(0,1fr);gap:48px}
+  .win{transform:none}
+  .float.f1{left:-6px;top:-18px}.float.f2{right:-6px;bottom:-18px}
+  .cards{grid-template-columns:1fr 1fr}.card.big{grid-column:span 2}
+  .steps{grid-template-columns:1fr 1fr;row-gap:36px}.steps::before,.steps::after{display:none}
+  .stats{grid-template-columns:1fr 1fr}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .hero{padding:40px 0 20px}
+  .lead{font-size:16px}
+  .cards,.trust{grid-template-columns:1fr}.card.big{grid-column:auto;grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .nav .hide-m{display:none}
+  .brand{font-size:16px}.brand i{width:30px;height:30px}.nav .btn.sm{padding:7px 12px}
+  html[lang=ru] h1{font-size:32px}
+}
+@media (max-width:440px){
+  .brand span{display:none}.nav nav{gap:6px}.lang button{padding:5px 9px}
+  .stats b{font-size:32px}.stats div{padding:20px}
+  section.s{padding-top:80px}
+  .final{padding:52px 20px}
+  .win .body{min-height:0;padding:14px}
+  .f .v{font-size:11.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .rv,.js .w{opacity:1!important;transform:none!important;filter:none!important}
+  .win{transform:none}
+}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+<div class="bgfx" aria-hidden="true"><div class="grid"></div><div class="orb o1"></div><div class="orb o2"></div></div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="AIS asistent"><i>A</i><span>AIS asistent</span></a>
+    <nav>
+      <div class="lang"><button type="button" data-lang="uz" onclick="setLang('uz')">UZ</button><button type="button" data-lang="ru" onclick="setLang('ru')">RU</button></div>
+      <a class="btn sm hide-m" href="/demo">Demo</a>
+      {% if logged %}<a class="btn sm pri" href="/kabinet">{{ L("Kabinetga qaytish","В кабинет") }} →</a>{% else %}
+      <a class="btn sm hide-m" href="/login">{{ L("Kirish","Вход") }}</a>
+      {% if reg %}<a class="btn sm pri" href="/register">{{ L("Ro'yxatdan o'tish","Регистрация") }}</a>{% else %}<a class="btn sm pri" href="/login">{{ L("Kirish","Вход") }}</a>{% endif %}{% endif %}
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap top">
+    <div>
+      <span class="badge rv"><b>{{ L("Ishlayapti","Работает") }}</b>{{ L("AIS «Декларант» uchun BYD XML","XML ГТД для АИС «Декларант»") }}</span>
+      <h1 class="split">
+        <span class="t-uz"><span class="rot" id="rotUz"><span class="on">Invoysdan</span><span>CMR'dan</span><span>Packing list'dan</span><span>Tranzitdan</span></span> <span class="grad">tayyor BYD XML</span> — bir necha daqiqada</span>
+        <span class="t-ru"><span class="rot" id="rotRu"><span class="on">Из инвойса</span><span>Из CMR</span><span>Из packing list</span><span>Из транзитной</span></span> <span class="grad">готовый XML ГТД</span> — за&nbsp;несколько минут</span>
+      </h1>
+      <p class="lead rv" style="--d:.35s">{{ L("Hujjatlarni yuklang — AIS asistent ularni o'qiydi va 1–54-grafalarni 2773-son yo'riqnoma bo'yicha to'ldiradi. ", "Загрузите документы — AIS asistent прочитает их и заполнит графы 1–54 по Инструкции № 2773. ") }}<strong>{{ L("Siz faqat tekshirasiz va AIS'ga import qilasiz.","Вам остаётся проверить и импортировать в АИС.") }}</strong></p>
+      <div class="cta rv" style="--d:.5s">
+        {% if logged %}<a class="btn pri" href="/decl/new">{{ L("Deklaratsiya yaratish","Создать декларацию") }} <span class="arr">→</span></a>{% elif reg %}<a class="btn pri" href="/register">{{ L("Bepul boshlash","Начать бесплатно") }} <span class="arr">→</span></a>{% endif %}
+        <a class="btn" href="/demo">{{ L("Demo'ni ko'rish","Смотреть демо") }}</a>
+      </div>
+      <div class="chips rv" style="--d:.65s">
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{ L("Karta talab qilinmaydi","Без карты") }}</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{ L("5 ta amal bepul","5 действий бесплатно") }}</span>
+        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>{{ L("Hujjatlar faqat sizga ko'rinadi","Документы видны только вам") }}</span>
+      </div>
+    </div>
+
+    <div class="demo rv" style="--d:.25s">
+      <div class="float f1"><span class="dot"></span>{{ L("Grafa manbasi ko'rsatiladi","Источник каждой графы") }}</div>
+      <div class="float f2"><span class="dot"></span>{{ L("47-grafa hisoblandi","Графа 47 рассчитана") }}</div>
+      <div class="win" role="img" aria-label="Namuna: hujjatlardan BYD XML tayyorlanishi">
+        <div class="bar"><i></i><i></i><i></i><span>vedasistent.uz · ИМ 40</span></div>
+        <div class="body">
+          <div class="docs" id="docs">
+            <div class="doc">INVOICE.pdf <em>EN</em></div>
+            <div class="doc">CMR.jpg <em>RU</em></div>
+            <div class="doc">PACKING.xlsx <em>中文</em></div>
+            <div class="doc">TRANSIT.pdf <em>TD</em></div>
+          </div>
+          <div class="scan"><b id="scan"></b></div>
+          <div class="fields" id="fields">
+            <div class="f"><span class="n">31</span><span class="v" data-v="1) Sanoat tikuv mashinalari, 12 dona, yog'och qutilarda" data-v-ru="1) Швейные машины промышленные, 12 шт., в деревянных ящиках"></span></div>
+            <div class="f"><span class="n">33</span><span class="v" data-v="8452 21 000 0"></span></div>
+            <div class="f"><span class="n">35</span><span class="v" data-v="1 840,000 kg"></span></div>
+            <div class="f"><span class="n">42</span><span class="v" data-v="18 400,00 USD · FCA"></span></div>
+            <div class="f"><span class="n">47</span><span class="v" data-v="yig'im · boj · QQS ✓" data-v-ru="сбор · пошлина · НДС ✓"></span></div>
+          </div>
+          <div class="xml" id="xml">
+            <div><span class="t">&lt;?xml</span> <span class="a">version</span>=<span class="s">"1.0"</span><span class="t">?&gt;</span></div>
+            <div><span class="t">&lt;Declaration</span> <span class="a">regime</span>=<span class="s">"IM40"</span><span class="t">&gt;</span></div>
+            <div>&nbsp;&nbsp;<span class="t">&lt;G33&gt;</span>8452210000<span class="t">&lt;/G33&gt;</span></div>
+            <div>&nbsp;&nbsp;<span class="t">&lt;G35&gt;</span>1840.000<span class="t">&lt;/G35&gt;</span></div>
+            <div>&nbsp;&nbsp;<span class="t">&lt;G42&gt;</span>18400.00<span class="t">&lt;/G42&gt;</span> …</div>
+          </div>
+          <div class="ready" id="ready"><span>✓ {{ L("AIS «Декларант»ga tayyor","Готово для АИС «Декларант»") }}</span><small>GTD_40.xml</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats rv">
+      <div><b data-count="21">21</b><span>{{ L("bojxona rejimi","таможенный режим") }}</span></div>
+      <div><b data-count="54">54</b><span>{{ L("grafa avtomatik","графы автоматически") }}</span></div>
+      <div><b data-count="2773">2773</b><span>{{ L("-son yo'riqnoma bo'yicha","Инструкция № — основа") }}</span></div>
+      <div><b data-count="3">3</b><span>{{ L("til: xitoy, ingliz, rus","языка: китайский, английский, русский") }}</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="features">
+  <div class="wrap">
+    <span class="kicker rv">{{ L("Imkoniyatlar","Возможности") }}</span>
+    <h2 class="rv">{{ L("Deklarantning eng ko'p vaqt oladigan ishi — bir joyda","Самая долгая работа декларанта — в одном месте") }}</h2>
+    <p class="sub rv">{{ L("Qo'lda terish, nusxa ko'chirish va hisoblash o'rniga — hujjatlardan to'g'ridan-to'g'ri XML.","Вместо ручного набора, копирования и расчётов — XML прямо из документов.") }}</p>
+    <div class="cards">
+      <div class="card big rv">
+        <div>
+          <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l-2-2 2-2M15 11l2 2-2 2"/></svg></div>
+          <h3>{{ L("BYD XML (AIS «Декларант»)","XML ГТД (АИС «Декларант»)") }}</h3>
+          <p>{{ L("1–54-grafalar, C grafa, 44-grafa hujjatlari va 31-grafa matni to'ldiriladi. Tayyor XML'ni AIS'ga import qilasiz — qayta terish yo'q.","Заполняются графы 1–54, графа «C», документы графы 44 и описание графы 31. Готовый XML импортируется в АИС — без повторного набора.") }}</p>
+        </div>
+        <div class="mini">
+          <div class="row"><span>{{ L("Grafa 31","Графа 31") }}</span><b class="ok">✓ invoice</b></div>
+          <div class="row"><span>{{ L("Grafa 33","Графа 33") }}</span><b class="ok">✓ TN VED</b></div>
+          <div class="row"><span>{{ L("Grafa 35/38","Графа 35/38") }}</span><b class="ok">✓ packing list</b></div>
+          <div class="row"><span>{{ L("Grafa 44","Графа 44") }}</span><b class="ok">✓ {{ L("hujjatlar","документы") }}</b></div>
+          <div class="row"><span>{{ L("Grafa 47","Графа 47") }}</span><b class="ok">✓ {{ L("hisob","расчёт") }}</b></div>
+        </div>
+      </div>
+      <div class="card rv" style="--d:.08s">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
+        <h3>{{ L("21 bojxona rejimi","21 таможенный режим") }}</h3>
+        <p>{{ L("Import, eksport, tranzit, vaqtincha olib kirish, bojxona ombori, НД va ПНД — har biri yo'riqnomaning o'z bobi bo'yicha.","Импорт, экспорт, транзит, временный ввоз, таможенный склад, НД и ПНД — каждый по своей главе Инструкции.") }}</p>
+      </div>
+      <div class="card rv">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8"/></svg></div>
+        <h3>{{ L("To'lovlar hisobi","Расчёт платежей") }}</h3>
+        <p>{{ L("Bojxona yig'imi, boj, aksiz va QQS 47-grafa uchun; bojxona va statistik qiymat ham.","Сбор, пошлина, акциз и НДС для графы 47; таможенная и статистическая стоимость.") }}</p>
+      </div>
+      <div class="card rv" style="--d:.08s">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div>
+        <h3>{{ L("TN VED kodini topish","Подбор кода ТН ВЭД") }}</h3>
+        <p>{{ L("Tavsif, rasm yoki Excel invoys bo'yicha kod variantlari — asoslash bilan.","Варианты кода по описанию, фото или Excel-инвойсу — с обоснованием.") }}</p>
+      </div>
+      <div class="card rv" style="--d:.16s">
+        <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg></div>
+        <h3>{{ L("Tekshiruv","Проверка") }}</h3>
+        <p>{{ L("Tayyor deklaratsiyani hujjatlar bilan solishtirib, xatolarni grafa raqami bilan ko'rsatadi.","Сверяет готовую декларацию с документами и показывает ошибки с номером графы.") }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="how">
+  <div class="wrap">
+    <span class="kicker rv">{{ L("Qanday ishlaydi","Как это работает") }}</span>
+    <h2 class="rv">{{ L("To'rt qadam — hujjatdan XML'gacha","Четыре шага — от документа до XML") }}</h2>
+    <p class="sub rv">{{ L("Kompaniya rekvizitlarini bir marta kiritasiz, keyin har safar faqat hujjat yuklaysiz.","Реквизиты компании вводятся один раз, дальше — только загрузка документов.") }}</p>
+    <ol class="steps" id="steps">
+      <li class="rv"><h3>{{ L("Kompaniya","Компания") }}</h3><p>{{ L("Rekvizitlarni bir marta kiriting (8, 9, 28-grafalar).","Один раз укажите реквизиты (графы 8, 9, 28).") }}</p></li>
+      <li class="rv" style="--d:.15s"><h3>{{ L("Yuklash","Загрузка") }}</h3><p>{{ L("Rejimni tanlang, hujjatlarni tashlang: PDF, rasm, Excel.","Выберите режим и загрузите PDF, фото, Excel.") }}</p></li>
+      <li class="rv" style="--d:.3s"><h3>{{ L("Tekshirish","Проверка") }}</h3><p>{{ L("BYD blanki ko'rinishida ko'ring, har grafaning manbasi bilan.","Смотрите бланк ГТД с источником каждой графы.") }}</p></li>
+      <li class="rv" style="--d:.45s"><h3>{{ L("Import","Импорт") }}</h3><p>{{ L("XML'ni yuklab olib AIS «Декларант»ga import qiling.","Скачайте XML и импортируйте в АИС «Декларант».") }}</p></li>
+    </ol>
+  </div>
+</section>
+
+{% set _hv = video_for('/') if video_for is defined else None %}
+{% if _hv %}<section class="s" id="video"><div class="wrap">
+  <span class="kicker rv">{{ L("Video","Видео") }}</span>
+  <h2 class="rv">{{ L(_hv.title_uz, _hv.title_ru) }}</h2>
+  <div class="rv" style="border-radius:22px;overflow:hidden;border:1px solid var(--line);max-width:960px;background:#000"><video src="/video/{{ _hv.slug }}" controls playsinline preload="metadata" style="display:block;width:100%;aspect-ratio:16/9"></video></div>
+  <p class="sub rv" style="margin-top:14px"><a href="/darslik" style="color:var(--acc)">{{ L("Barcha video darsliklar","Все видеоуроки") }} →</a></p>
+</div></section>{% endif %}
+
+<section class="s" id="tools">
+  <div class="wrap">
+    <span class="kicker rv">{{ L("Bepul vositalar","Бесплатные инструменты") }}</span>
+    <h2 class="rv">{{ L("Ro'yxatdan o'tmasdan ham foydali","Полезно даже без регистрации") }}</h2>
+    <div class="cards">
+      <a class="card rv" href="/demo"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg></div><h3>Demo</h3><p>{{ L("Namunaviy hujjatlardan tayyor BYD grafalari, to'lovlar va XML.","Готовые графы ГТД, платежи и XML из примерных документов.") }}</p></a>
+      <a class="card rv" style="--d:.06s" href="/kalkulyator"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8"/></svg></div><h3>{{ L("To'lovlar kalkulyatori","Калькулятор платежей") }}</h3><p>{{ L("Yig'im, boj, aksiz va QQS — Markaziy bank kursida.","Сбор, пошлина, акциз и НДС — по курсу ЦБ.") }}</p></a>
+      <a class="card rv" style="--d:.12s" href="/kod-qidiruv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></div><h3>{{ L("TN VED qidiruv","Поиск ТН ВЭД") }}</h3><p>{{ L("13 mingdan ortiq kod — nom yoki kod boshi bo'yicha.","Более 13 тысяч кодов — по названию или началу кода.") }}</p></a>
+      <a class="card rv" href="/qollanma"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg></div><h3>{{ L("Grafalar qo'llanmasi","Руководство по графам") }}</h3><p>{{ L("ИМ 40: har bir grafa 2773-son yo'riqnoma bo'yicha.","ИМ 40: каждая графа по Инструкции № 2773.") }}</p></a>
+      <a class="card rv" style="--d:.06s" href="/darslik"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="m17 10 5-3v10l-5-3"/></svg></div><h3>{{ L("Video darsliklar","Видеоуроки") }}</h3><p>{{ L("1–2 daqiqalik: bitta video — bitta ish.","По 1–2 минуты: одно видео — одно действие.") }}</p></a>
+      <a class="card rv" style="--d:.12s" href="/aniqlik"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg></div><h3>{{ L("Aniqlik statistikasi","Статистика точности") }}</h3><p>{{ L("Deklarant nechta maydonni tuzatgani — ochiq raqamlar.","Сколько полей исправляет декларант — открытые цифры.") }}</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="regimes">
+  <div class="wrap">
+    <span class="kicker rv">{{ L("Rejimlar","Режимы") }}</span>
+    <h2 class="rv">{{ L("Har bir rejim — yo'riqnomaning o'z bobi bo'yicha","Каждый режим — по своей главе Инструкции") }}</h2>
+  </div>
+  {% set half = (regimes|length + 1) // 2 %}
+  {% for part in [regimes[:half], regimes[half:]] %}
+  <div class="marq rv"><div class="tr">{% for rep in range(2) %}{% for r in part %}<span class="pill"{% if rep %} aria-hidden="true"{% endif %}>{% if r is mapping %}<b>{{ r.code }}</b>{{ L(r.uz, r.ru) }}{% else %}<b>{{ r.split(' — ')[0] }}</b>{{ r.split(' — ', 1)[1] if ' — ' in r else '' }}{% endif %}</span>{% endfor %}{% endfor %}</div></div>
+  {% endfor %}
+</section>
+
+<section class="s" id="trust">
+  <div class="wrap">
+    <span class="kicker rv">{{ L("Ishonch","Доверие") }}</span>
+    <h2 class="rv">{{ L("Javobgarlik sizda — shuning uchun hammasi ko'rinib turadi","Ответственность на вас — поэтому всё прозрачно") }}</h2>
+    <p class="sub rv">{{ L("Deklarantlarning eng ko'p beradigan savollariga to'g'ridan-to'g'ri javob.","Прямые ответы на главные вопросы декларантов.") }}</p>
+    <div class="trust">
+      <div class="card rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+        <div><h3>{{ L("Hujjatlar faqat sizda","Документы — только у вас") }}</h3><p>{{ L("Boshqa foydalanuvchilar ko'rmaydi. Mutaxassis faqat siz ruxsat bersangiz, 24 soatga ko'radi va har ko'rish jurnalga yoziladi.","Другие пользователи их не видят. Специалист — только с вашего разрешения, на 24 часа, каждый просмотр в журнале.") }}</p></div></div>
+      <div class="card rv" style="--d:.08s"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div><h3>{{ L("Har grafaning manbasi","Источник каждой графы") }}</h3><p>{{ L("Qiymat qaysi hujjatdan olingani ko'rsatiladi, shubhali joylar belgilanadi — tekshirish tez.","Видно, из какого документа взято значение; сомнительные места отмечены — проверка быстрая.") }}</p></div></div>
+      <div class="card rv"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+        <div><h3>{{ L("Yo'riqnoma bo'yicha tekshiruv","Проверка по Инструкции") }}</h3><p>{{ L("XML yuklashdan oldin grafalar 2773-son yo'riqnoma qoidalari bilan solishtiriladi va xatolar raqam bilan ko'rsatiladi.","Перед выгрузкой графы сверяются с правилами Инструкции № 2773, ошибки показываются с номером.") }}</p></div></div>
+      <div class="card rv" style="--d:.08s"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg></div>
+        <div><h3>{{ L("Ochiq aytamiz","Говорим прямо") }}</h3><p>{{ L("Mustaqil xizmat, GoldSoft yoki Bojxona qo'mitasining rasmiy mahsuloti emas. Yuborishdan oldin tekshirish foydalanuvchida.","Независимый сервис, не официальный продукт GoldSoft или Таможенного комитета. Проверка перед отправкой — за пользователем.") }}</p></div></div>
+    </div>
+  </div>
+</section>
+
+{% if prices %}
+<section class="s" id="prices">
+  <div class="wrap">
+    <span class="kicker rv">{{ L("Tariflar","Тарифы") }}</span>
+    <h2 class="rv">{{ L("Bepul boshlang, kerak bo'lganda kengaytiring","Начните бесплатно, расширяйте по необходимости") }}</h2>
+    <div class="price">
+    {% for name, p in prices %}
+      <div class="card rv" style="--d:{{ loop.index0 * 0.07 }}s"><div class="k">{{ name }}</div>
+        <div class="v">{% if p.price %}{{ "{:,}".format(p.price).replace(",", " ") }} <small style="font-size:14px;color:var(--muted)">{{ L("so'm/oy","сум/мес") }}</small>{% else %}{{ L("Bepul","Бесплатно") }}{% endif %}</div>
+        <div class="k">{% if name == 'Bepul' %}{{ L("Jami " ~ p.month ~ " ta amal, bir martalik sinov","Всего " ~ p.month ~ " действий, разовая проба") }}{% else %}{{ L("Oyiga","В месяц") }} {{ p.month }} {{ L("amal","действий") }} · {{ L("kuniga","в день") }} {{ p.day }}{% endif %}</div></div>
+    {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="s" id="faq">
+  <div class="wrap">
+    <span class="kicker rv">{{ L("Savollar","Вопросы") }}</span>
+    <h2 class="rv">{{ L("Ko'p beriladigan savollar","Частые вопросы") }}</h2>
+    <div class="faq rv">
+      {% for q in faq %}<details><summary>{{ L(q.q_uz, q.q_ru) }}<i></i></summary><div class="ans"><div><p>{{ L(q.a_uz, q.a_ru) }}</p></div></div></details>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <section class="final rv">
+    <h2>{{ L("Keyingi deklaratsiyangizni AIS asistent bilan tayyorlang","Подготовьте следующую декларацию с AIS asistent") }}</h2>
+    <p>{{ L("Birinchi 5 ta amal bepul — deklaratsiya, tekshiruv, TN VED yoki tranzit. O'z hujjatlaringizda sinab ko'ring.","Первые 5 действий бесплатно — декларация, проверка, ТН ВЭД или транзит. Проверьте на своих документах.") }}</p>
+    <div class="cta">
+      {% if logged %}<a class="btn pri" href="/decl/new">{{ L("Deklaratsiya yaratish","Создать декларацию") }} <span class="arr">→</span></a>{% elif reg %}<a class="btn pri" href="/register">{{ L("Bepul boshlash","Начать бесплатно") }} <span class="arr">→</span></a>{% endif %}
+      {% if not logged %}<a class="btn" href="/login">{{ L("Akkauntga kirish","Войти в аккаунт") }}</a>{% endif %}
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 AIS asistent · {{ L("Mustaqil xizmat. GoldSoft yoki Bojxona qo'mitasining rasmiy mahsuloti emas.","Независимый сервис. Не является официальным продуктом GoldSoft или Таможенного комитета.") }}</span>
+    <span><a href="/oferta">{{ L("Ommaviy oferta","Публичная оферта") }}</a> · <a href="/maxfiylik">{{ L("Maxfiylik siyosati","Политика конфиденциальности") }}</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function syncLang(){ var l = document.documentElement.lang === 'ru' ? 'ru' : 'uz';
+    document.querySelectorAll('.lang button').forEach(function(b){ b.classList.toggle('on', b.dataset.lang === l); }); }
+  syncLang(); document.querySelectorAll('.lang button').forEach(function(b){ b.addEventListener('click', function(){ setTimeout(syncLang, 0); }); });
+
+  var nav = document.getElementById('nav');
+  function onScroll(){ nav.classList.toggle('scrolled', scrollY > 8); }
+  addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+  // sarlavha: so'zlar navbat bilan chiqadi
+  if (!reduce) document.querySelectorAll('h1.split > span').forEach(function(lang){
+    var i = 0;
+    (function walk(node){
+      Array.prototype.slice.call(node.childNodes).forEach(function(ch){
+        if (ch.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          ch.textContent.split(/(\s+)/).forEach(function(p){
+            if (!p) return;
+            if (/^\s+$/.test(p)) { frag.appendChild(document.createTextNode(p)); return; }
+            var s = document.createElement('span'); s.className = 'w'; s.style.setProperty('--i', i++); s.textContent = p; frag.appendChild(s);
+          });
+          node.replaceChild(frag, ch);
+        } else if (ch.nodeType === 1 && (ch.classList.contains('rot') || ch.classList.contains('grad'))) {
+          ch.classList.add('w'); ch.style.setProperty('--i', i++);
+        } else if (ch.nodeType === 1) walk(ch);
+      });
+    })(lang);
+  });
+
+  // almashuvchi so'z
+  if (!reduce) ['rotUz','rotRu'].forEach(function(id){
+    var el = document.getElementById(id); if (!el) return;
+    var items = el.children, k = 0;
+    setInterval(function(){
+      var cur = items[k]; k = (k + 1) % items.length; var nx = items[k];
+      cur.classList.remove('on'); cur.classList.add('out');
+      nx.classList.remove('out'); nx.classList.add('on');
+      setTimeout(function(){ cur.classList.remove('out'); }, 650);
+    }, 2400);
+  });
+
+  // scroll'da paydo bo'lish, raqamlar sanash
+  function count(el){
+    var to = +el.dataset.count, t0 = null, dur = 1400;
+    function f(t){ if (!t0) t0 = t; var p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(to * e); if (p < 1) requestAnimationFrame(f); }
+    el.textContent = '0'; requestAnimationFrame(f);
+  }
+  var hasIO = 'IntersectionObserver' in window;
+  var io = hasIO ? new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      if (!reduce) e.target.querySelectorAll('[data-count]').forEach(count);
+      io.unobserve(e.target);
+    });
+  }, {threshold:.12, rootMargin:'0px 0px -40px 0px'}) : null;
+  document.querySelectorAll('.rv').forEach(function(el){ io ? io.observe(el) : el.classList.add('in'); });
+  var steps = document.getElementById('steps');
+  if (steps && hasIO) new IntersectionObserver(function(es, o){ if (es[0].isIntersecting){ steps.style.setProperty('--p', 1); o.disconnect(); } }, {threshold:.4}).observe(steps);
+  else if (steps) steps.style.setProperty('--p', 1);
+
+  // kartalarda kursor yorug'i
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('pointermove', function(ev){ var r = c.getBoundingClientRect();
+      c.style.setProperty('--x', (ev.clientX - r.left) + 'px'); c.style.setProperty('--y', (ev.clientY - r.top) + 'px'); });
+  });
+
+  // FAQ: silliq ochilish/yopilish
+  document.querySelectorAll('.faq details').forEach(function(d){
+    if (d.open) d.classList.add('op');
+    d.querySelector('summary').addEventListener('click', function(ev){
+      ev.preventDefault();
+      if (d.open) { d.classList.remove('op'); setTimeout(function(){ d.open = false; }, reduce ? 0 : 420); }
+      else { d.open = true; requestAnimationFrame(function(){ requestAnimationFrame(function(){ d.classList.add('op'); }); }); }
+    });
+  });
+
+  // jonli demo: hujjatlar -> skaner -> grafalar -> XML -> tayyor
+  var docs = document.querySelectorAll('#docs .doc'), scan = document.getElementById('scan'),
+      fields = document.querySelectorAll('#fields .f'), xml = document.querySelectorAll('#xml div'), ready = document.getElementById('ready');
+  function showAll(){
+    docs.forEach(function(d){ d.classList.add('in','done'); }); scan.style.width = '100%';
+    fields.forEach(function(f){ var v = f.querySelector('.v'); v.textContent = (document.documentElement.lang === 'ru' && v.dataset.vRu) || v.dataset.v; });
+    xml.forEach(function(x){ x.classList.add('in'); }); ready.classList.add('in');
+  }
+  if (reduce) { showAll(); return; }
+  var timers = [];
+  function at(ms, fn){ timers.push(setTimeout(fn, ms)); }
+  function type(el, txt, start, speed){
+    var chars = Array.from(txt);
+    chars.forEach(function(_, n){ at(start + (n + 1) * speed, function(){ el.textContent = chars.slice(0, n + 1).join(''); }); });
+    return start + chars.length * speed;
+  }
+  function run(){
+    timers.forEach(clearTimeout); timers = [];
+    docs.forEach(function(d){ d.classList.remove('in','done'); });
+    fields.forEach(function(f){ f.classList.remove('act'); f.querySelector('.v').textContent = ''; });
+    xml.forEach(function(x){ x.classList.remove('in'); }); ready.classList.remove('in');
+    scan.style.transition = 'none'; scan.style.width = '0';
+    var t = 300;
+    docs.forEach(function(d, i){ at(t + i * 260, function(){ d.classList.add('in'); }); });
+    t += docs.length * 260 + 200;
+    at(t, function(){ scan.style.transition = 'width 1.6s cubic-bezier(.2,.7,.2,1)'; scan.style.width = '100%'; });
+    docs.forEach(function(d, i){ at(t + 300 + i * 330, function(){ d.classList.add('done'); }); });
+    t += 1800;
+    fields.forEach(function(f, i){
+      var v = f.querySelector('.v');
+      at(t, function(){ fields.forEach(function(x){ x.classList.remove('act'); }); f.classList.add('act'); });
+      var txt = (document.documentElement.lang === 'ru' && v.dataset.vRu) || v.dataset.v;
+      t = type(v, txt, t, i === 0 ? 18 : 34) + 140;
+    });
+    at(t, function(){ fields.forEach(function(x){ x.classList.remove('act'); }); });
+    xml.forEach(function(x, i){ at(t + 100 + i * 170, function(){ x.classList.add('in'); }); });
+    t += 100 + xml.length * 170 + 250;
+    at(t, function(){ ready.classList.add('in'); });
+    at(t + 3600, run);
+  }
+  var demo = document.querySelector('.demo'), started = false;
+  if (hasIO) new IntersectionObserver(function(es){ if (es[0].isIntersecting && !started){ started = true; run(); } }, {threshold:.3}).observe(demo);
+  else run();
+})();
+</script>
+</body>
+</html>

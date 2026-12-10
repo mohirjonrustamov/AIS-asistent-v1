@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ L("Hamkasbingizni taklif qiling","Пригласите коллегу") }}</div><h1>{{ L("Taklif qilish","Пригласить") }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:760px">
+  <h2>{{ L("Har bir taklif uchun +" ~ bonus ~ " amal","+" ~ bonus ~ " действий за каждое приглашение") }}</h2>
+  <div class="k">{{ L("Havolani hamkasbingizga yuboring. U shu havola orqali ro'yxatdan o'tib, birinchi deklaratsiyasining XML'ini tayyorlaganda sizga " ~ bonus ~ " ta qo'shimcha amal beriladi (limitdan tashqari, muddatsiz).","Отправьте ссылку коллеге. Когда он зарегистрируется по ней и выгрузит XML первой декларации, вам начислится " ~ bonus ~ " дополнительных действий (сверх лимита, бессрочно).") }}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="rl" value="{{ link }}" readonly style="flex:1 1 320px" class="mono" onclick="this.select()">
+    <button class="btn pri" type="button" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('rl').value);this.textContent='✓'">{{ L("Nusxa olish","Копировать") }}</button>
+    <a class="btn" target="_blank" rel="noopener" href="https://t.me/share/url?url={{ link|urlencode }}&text={{ 'AIS asistent — hujjatlardan BYD XML. Shu havola orqali ro\'yxatdan o\'ting:'|urlencode }}">Telegram</a></div>
+  <div class="k">{{ L("Hozirgi qo'shimcha amallaringiz: ","Ваши дополнительные действия: ") }}<b>{{ u.credits or 0 }}</b></div>
+</section>
+<section class="card" style="padding:0;max-width:760px"><h2 style="padding:16px 16px 0">{{ L("Taklif qilganlaringiz","Приглашённые") }}</h2><div class="scroll"><table>
+<thead><tr><th>{{ L("Ism","Имя") }}</th><th>{{ L("Sana","Дата") }}</th><th>{{ L("Holat","Статус") }}</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.name or r.login }}</td><td>{{ r.created[:10] }}</td><td>{% if r.ref_rewarded %}<span class="pill p-ok">+{{ bonus }} {{ L("amal","действий") }}</span>{% else %}<span class="pill p-grey">{{ L("birinchi XML kutilmoqda","ждём первый XML") }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="3" class="k">{{ L("Hali hech kim yo'q.","Пока никого.") }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

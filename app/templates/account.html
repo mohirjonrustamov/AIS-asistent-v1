@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ u.login }}</div><h1 data-i18n="nav.account">Xavfsizlik</h1>{% endblock %}
+{% block body %}
+<div class="row">
+<form class="card" method="post" action="/account/password" style="display:flex;flex-direction:column;gap:12px">
+  <h2>{{ L("Parolni o'zgartirish","Смена пароля") }}</h2>
+  <label class="f">{{ L("Joriy parol","Текущий пароль") }}<input type="password" name="old" required autocomplete="current-password"></label>
+  <label class="f">{{ L("Yangi parol (kamida 8 belgi)","Новый пароль (не менее 8 символов)") }}<input type="password" name="new" minlength="8" required autocomplete="new-password"></label>
+  <label class="f">{{ L("Yangi parol yana bir bor","Повторите новый пароль") }}<input type="password" name="new2" minlength="8" required autocomplete="new-password"></label>
+  <button class="btn pri" style="align-self:flex-start">{{ L("Saqlash","Сохранить") }}</button>
+</form>
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <h2>{{ L("Ikki bosqichli kirish (2FA)","Двухэтапный вход (2FA)") }}</h2>
+  {% if codes %}
+    <div class="flash ok">{{ L("Zaxira kodlarni yozib oling yoki chop eting. Har biri bir marta ishlaydi. Bu sahifa yangilansa ular boshqa ko'rinmaydi.","Запишите или распечатайте резервные коды. Каждый работает один раз. После обновления страницы они больше не покажутся.") }}</div>
+    <div class="mono" style="font-size:16px;display:grid;grid-template-columns:repeat(2,1fr);gap:6px">{% for c in codes %}<span>{{ c }}</span>{% endfor %}</div>
+  {% endif %}
+  {% if u.totp_secret %}
+    <div><span class="pill p-ok">{{ L("Yoqilgan","Включено") }}</span> <span class="k">{{ L("Qolgan zaxira kodlar:","Осталось резервных кодов:") }} {{ left }}</span></div>
+    <form method="post" action="/account/2fa/off" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <label class="f">{{ L("O'chirish uchun parol","Пароль для отключения") }}<input type="password" name="password" required autocomplete="current-password"></label>
+      <button class="btn">{{ L("O'chirish","Отключить") }}</button>
+    </form>
+  {% elif new_secret %}
+    <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px">
+      <li>{{ L("Telefonga Google Authenticator yoki Microsoft Authenticator ilovasini o'rnating.","Установите на телефон Google Authenticator или Microsoft Authenticator.") }}</li>
+      <li>{{ L("Ilovada «+» → «Kalitni kiritish» (Enter a setup key) ni tanlang. Nomi: AIS asistent. Kalit:","В приложении «+» → «Ввести ключ настройки». Название: AIS asistent. Ключ:") }}
+        <div class="mono" style="font-size:16px;margin-top:6px;user-select:all">{{ key_spaced }}</div>
+        <div class="k">{{ L("Turi: vaqtga asoslangan (TOTP)","Тип: по времени (TOTP)") }}</div></li>
+      <li>{{ L("Ilova ko'rsatgan 6 xonali kodni kiriting:","Введите 6-значный код из приложения:") }}</li>
+    </ol>
+    <form method="post" action="/account/2fa/confirm" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+      <label class="f">{{ L("Kod","Код") }}<input name="code" required inputmode="numeric" maxlength="7" autocomplete="one-time-code"></label>
+      <button class="btn pri">{{ L("Yoqish","Включить") }}</button>
+    </form>
+  {% else %}
+    <div class="k">{{ L("Parol o'g'irlansa ham akkauntga kirib bo'lmaydi: kirishda telefondagi kod ham so'raladi. Admin uchun albatta yoqing.","Даже если пароль украдут, войти не получится: при входе нужен ещё код с телефона. Администратору — обязательно.") }}</div>
+    <form method="post" action="/account/2fa/start"><button class="btn pri">{{ L("Sozlashni boshlash","Начать настройку") }}</button></form>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

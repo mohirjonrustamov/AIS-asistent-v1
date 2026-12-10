@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub" data-i18n="nav.decl">Deklaratsiya XML</div><h1>{{ L("Bojxona rejimini tanlang","Выберите таможенный режим") }}</h1>{% endblock %}
+{% block body %}
+<div class="k">{{ L("Rejim tanlangach, 2773-son yo'riqnomaga ko'ra shu rejim uchun kerakli hujjatlar ro'yxati chiqadi. Mijoz hujjatlarni bergach, deklaratsiya shu rejim qoidalari bo'yicha tayyorlanadi.","После выбора режима появится перечень документов по Инструкции № 2773. Когда клиент предоставит документы, декларация будет подготовлена по правилам этого режима.") }}</div>
+<input id="rq" type="search" placeholder="{{ 'Qidirish: 40, eksport, ombor…' }}" data-i18n-ph="rg.search" style="max-width:420px">
+{% for gk, guz, gru in groups %}
+<section class="card" data-group>
+  <h2>{{ L(guz, gru) }}</h2>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))">
+  {% for r in regimes if r.group == gk %}
+    <a class="rg" href="/decl/new?regime={{ r.key }}{% if company and company != '0' %}&company={{ company }}{% endif %}" data-s="{{ (r.key ~ ' ' ~ r.code ~ ' ' ~ r.uz ~ ' ' ~ r.ru)|lower }}">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+        <b class="mono" style="font-size:15px">{{ {'IM':'ИМ','EK':'ЭК','TR':'ТР','ND':'НД'}[r.dir] }} {{ r.code }}{% if r.key.endswith('PND') %} ПНД{% endif %}</b>
+        
+      </div>
+      <div style="font-weight:600;margin-top:4px">{{ L(r.uz, r.ru) }}</div>
+      {% if r.hint_uz %}<div class="k" style="margin-top:2px">{{ L(r.hint_uz, r.hint_ru) }}</div>{% endif %}
+      <div class="k" style="margin-top:6px">{{ L(r.bob ~ "-bob, " ~ r.bands ~ "-bandlar", "гл. " ~ r.bob ~ ", п. " ~ r.bands) }}{% if have.get(r.key) %} · <span style="color:var(--ok)">{{ L("shablon: ","шаблон: ") }}{{ have[r.key]|join(', ')|truncate(40) }}</span>{% endif %}</div>
+    </a>
+  {% endfor %}
+  </div>
+</section>
+{% endfor %}
+<script>
+(function(){var q=document.getElementById('rq');q.addEventListener('input',function(){var v=q.value.toLowerCase().trim();
+document.querySelectorAll('[data-group]').forEach(function(sec){var n=0;sec.querySelectorAll('.rg').forEach(function(a){var ok=!v||a.dataset.s.indexOf(v)>=0;a.style.display=ok?'':'none';if(ok)n++;});sec.style.display=n?'':'none';});});})();
+</script>
+{% endblock %}

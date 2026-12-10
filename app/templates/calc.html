@@ -1,0 +1,53 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}
+{% block title %}Bojxona to'lovlari kalkulyatori (yig'im, boj, aksiz, QQS) — AIS asistent{% endblock %}
+{% block meta %}{{ seo("Bojxona to'lovlari kalkulyatori — AIS asistent", "Importda bojxona yig'imi, boj, aksiz va QQS'ni hisoblang: Markaziy bank kursi, BHM va yig'im shkalasi bo'yicha. Bepul, ro'yxatdan o'tmasdan.", "/kalkulyator") }}{% endblock %}
+{% block body %}
+<div class="rv">
+<span class="kicker">{{ L("Bepul vosita","Бесплатный инструмент") }}</span>
+<h1>{{ L("Bojxona to'lovlari kalkulyatori","Калькулятор таможенных платежей") }}</h1>
+<p class="lead">{{ L("Import uchun taxminiy hisob: bojxona qiymati, yig'im (BHM × shkala), boj, aksiz va QQS. Kurs — O'zbekiston Markaziy banki.","Ориентировочный расчёт для импорта: таможенная стоимость, сбор (БРВ × шкала), пошлина, акциз и НДС. Курс — ЦБ Узбекистана.") }}</p>
+</div>
+<div class="grid2 rv" style="align-items:start;animation-delay:.08s">
+<form class="card stack" method="get" action="/kalkulyator">
+  <div class="grid2">
+    <label class="f">{{ L("Invoys qiymati","Стоимость по инвойсу") }}<input name="value" inputmode="decimal" required value="{{ f.value }}" placeholder="18400"></label>
+    <label class="f">{{ L("Valyuta","Валюта") }}<select name="cur">{% for c in curs %}<option {{ 'selected' if c == f.cur }}>{{ c }}</option>{% endfor %}</select></label>
+  </div>
+  <label class="f">{{ L("Chegaragacha transport va sug'urta (invoys valyutasida)","Транспорт и страховка до границы (в валюте инвойса)") }}<input name="freight" inputmode="decimal" value="{{ f.freight }}" placeholder="0"></label>
+  <label class="f">{{ L("TN VED kodi (ixtiyoriy — nom va birlikni ko'rsatadi)","Код ТН ВЭД (необязательно — покажет название и единицу)") }}<input name="hs" inputmode="numeric" value="{{ f.hs }}" placeholder="8452210000"></label>
+  {% if hs_info %}<div class="okbox small"><b class="mono">{{ hs_info.code }}</b> — {{ hs_info.title }}</div>{% endif %}
+  <div class="grid3">
+    <label class="f">{{ L("Boj, %","Пошлина, %") }}<input name="duty" inputmode="decimal" value="{{ f.duty }}" placeholder="0"></label>
+    <label class="f">{{ L("Aksiz, %","Акциз, %") }}<input name="excise" inputmode="decimal" value="{{ f.excise }}" placeholder="0"></label>
+    <label class="f">{{ L("QQS, %","НДС, %") }}<input name="vat" inputmode="decimal" value="{{ f.vat }}"></label>
+  </div>
+  <label class="f">{{ L("Sana (kurs va BHM shu kunga)","Дата (курс и БРВ на этот день)") }}<input type="date" name="day" value="{{ f.day }}"></label>
+  <button class="btn pri">{{ L("Hisoblash","Рассчитать") }}</button>
+  <div class="muted small">{{ L("Boj va aksiz stavkasini tovar kodi bo'yicha amaldagi tarifdan oling. Imtiyozlar (kelib chiqish sertifikati, erkin savdo) hisobga olinmaydi.","Ставки пошлины и акциза берите из действующего тарифа по коду товара. Льготы (сертификат происхождения, ЗСТ) не учитываются.") }}</div>
+</form>
+<section class="card stack">
+  {% if err %}<div class="errbox">{{ err }}</div>{% endif %}
+  {% if res %}
+  <div><div class="muted small">{{ L("Bojxona qiymati","Таможенная стоимость") }}</div><div class="big">{{ '{:,.0f}'.format(res.cv).replace(',', ' ') }} <span class="muted" style="font-size:16px">{{ L("so'm","сум") }}</span></div>
+    <div class="muted small">≈ {{ '{:,.2f}'.format(res.cv_usd).replace(',', ' ') }} USD · {{ L("kurs","курс") }} {{ f.cur }} {{ res.rate }}</div></div>
+  <table><tbody>
+    <tr><td>10 — {{ L("Bojxona yig'imi","Таможенный сбор") }}<div class="muted small">{{ L("BHM","БРВ") }} {{ '{:,.0f}'.format(res.brv).replace(',', ' ') }} × {{ res.mult }}</div></td><td class="num">{{ '{:,.0f}'.format(res.fee).replace(',', ' ') }}</td></tr>
+    <tr><td>20 — {{ L("Boj","Пошлина") }} ({{ f.duty or 0 }}%)</td><td class="num">{{ '{:,.0f}'.format(res.duty).replace(',', ' ') }}</td></tr>
+    <tr><td>27 — {{ L("Aksiz","Акциз") }} ({{ f.excise or 0 }}%)</td><td class="num">{{ '{:,.0f}'.format(res.excise).replace(',', ' ') }}</td></tr>
+    <tr><td>29 — {{ L("QQS","НДС") }} ({{ f.vat }}%)<div class="muted small">{{ L("asos: qiymat + boj + aksiz","база: стоимость + пошлина + акциз") }}</div></td><td class="num">{{ '{:,.0f}'.format(res.vat).replace(',', ' ') }}</td></tr>
+    <tr><td><b>{{ L("Jami to'lov","Итого платежей") }}</b></td><td class="num"><b class="big" style="font-size:22px">{{ '{:,.0f}'.format(res.total).replace(',', ' ') }}</b></td></tr>
+  </tbody></table>
+  <div class="note small">{{ L("Natija taxminiy. Aniq hisob deklaratsiya ma'lumotlari va amaldagi tarif bo'yicha bojxona organi tomonidan belgilanadi.","Результат ориентировочный. Точный расчёт определяется таможней по данным декларации и действующему тарифу.") }}</div>
+  <a class="btn" href="/register">{{ L("47-grafani hujjatlardan avtomatik hisoblash","Считать графу 47 из документов автоматически") }} →</a>
+  {% else %}
+  <h2>{{ L("Qanday hisoblanadi","Как считается") }}</h2>
+  <ul class="muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px">
+    <li>{{ L("Bojxona qiymati = (invoys + chegaragacha transport) × Markaziy bank kursi.","Таможенная стоимость = (инвойс + транспорт до границы) × курс ЦБ.") }}</li>
+    <li>{{ L("Yig'im = BHM × koeffitsiyent (qiymat USD'da qancha bo'lsa, shkala bo'yicha).","Сбор = БРВ × коэффициент (по шкале от стоимости в USD).") }}</li>
+    <li>{{ L("Boj va aksiz = qiymat × stavka.","Пошлина и акциз = стоимость × ставка.") }}</li>
+    <li>{{ L("QQS = (qiymat + boj + aksiz) × 12%.","НДС = (стоимость + пошлина + акциз) × 12%.") }}</li>
+  </ul>
+  {% endif %}
+</section>
+</div>
+{% endblock %}

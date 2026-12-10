@@ -1,0 +1,8 @@
+tunnel: <TUNNEL-ID>
+credentials-file: C:\Users\<SIZ>\.cloudflared\<TUNNEL-ID>.json
+ingress:
+  - hostname: vedasistent.uz
+    service: http://127.0.0.1:8000
+    originRequest:
+      httpHostHeader: vedasistent.uz
+  - service: http_status:404

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ L("Tahrir","Редакция") }} {{ version }} · {{ date }}</div><h1>{{ L("Foydalanish shartlari yangilandi","Условия использования обновлены") }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="max-width:760px;display:flex;flex-direction:column;gap:14px;line-height:1.6">
+  <div>{{ L("Davom etishdan oldin ommaviy oferta va maxfiylik siyosatining amaldagi tahririni o'qib chiqing va qabul qiling.",
+    "Прежде чем продолжить, ознакомьтесь с действующей редакцией публичной оферты и политики конфиденциальности и примите их.") }}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="/oferta" target="_blank">{{ L("Ommaviy oferta","Публичная оферта") }} ↗</a><a class="btn" href="/maxfiylik" target="_blank">{{ L("Maxfiylik siyosati","Политика конфиденциальности") }} ↗</a></div>
+  <div class="warn">{{ L("Qisqacha: Servis — yordamchi dastur; AI natijalari tavsiya bo'lib, ularni tekshirish va bojxonaga topshirilgan deklaratsiya uchun javobgarlik deklarantda. Hujjatlar tahlil uchun xorijiy AI xizmatiga (Anthropic, AQSh) uzatiladi. To'lovlar qaytarilmaydi (oferta 6-bo'limidagi istisnodan tashqari).",
+    "Кратко: Сервис — вспомогательная программа; результаты ИИ являются рекомендацией, ответственность за их проверку и поданную декларацию — на декларанте. Документы передаются для анализа зарубежному ИИ-сервису (Anthropic, США). Платежи не возвращаются (кроме исключения в разделе 6 оферты).") }}</div>
+  <form method="post" action="/oferta/qabul" style="display:flex;flex-direction:column;gap:12px">
+    <label class="switch" style="font-weight:500"><input type="checkbox" name="agree" value="1" required> <span>{{ L("Ommaviy oferta va maxfiylik siyosatini o'qidim va qabul qilaman, hujjatlarim tahlil uchun xorijiy AI xizmatiga uzatilishiga roziman",
+      "Я прочитал и принимаю публичную оферту и политику конфиденциальности, согласен на передачу моих документов зарубежному ИИ-сервису для анализа") }}</span></label>
+    <button class="btn pri" style="align-self:flex-start">{{ L("Qabul qilaman va davom etaman","Принимаю и продолжаю") }}</button>
+  </form>
+</section>
+{% endblock %}

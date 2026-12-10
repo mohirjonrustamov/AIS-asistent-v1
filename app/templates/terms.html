@@ -1,0 +1,18 @@
+{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Foydalanish shartlari va maxfiylik — AIS asistent</title>{{ seo("Foydalanish shartlari — AIS asistent", "AIS asistent foydalanish shartlari: hujjatlar maxfiyligi, sun'iy intellekt natijalari uchun javobgarlik, ma'lumotlardan foydalanish.", "/terms") }}<link rel="stylesheet" href="/static/style.css?v=20261120b"><script src="/static/i18n.js?v=20261120b"></script></head>
+<body><main style="max-width:760px;margin:0 auto">
+<div class="card" style="display:flex;flex-direction:column;gap:10px;line-height:1.55">
+<h1 style="margin:0;font-size:22px">{{ L("Foydalanish shartlari","Условия использования") }}</h1>
+<ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px">
+<li>{{ L("AIS asistent — bojxona hujjatlarini tayyorlashga yordam beradigan mustaqil xizmat. U GoldSoft yoki Bojxona qo'mitasining rasmiy mahsuloti emas.","AIS asistent — независимый сервис-помощник для подготовки таможенных документов. Не является официальным продуктом GoldSoft или Таможенного комитета.") }}</li>
+<li>{{ L("Sun'iy intellekt tayyorlagan har bir natija (XML, kod, Excel, tekshiruv) taklif hisoblanadi. Uni AIS'ga yuborishdan oldin tekshirish va to'g'riligi uchun javobgarlik foydalanuvchida.","Каждый результат ИИ (XML, код, Excel, проверка) является предложением. Проверка перед отправкой в АИС и ответственность за правильность — на пользователе.") }}</li>
+<li>{{ L("Yuklangan hujjatlar faqat sizning ishingiz uchun ishlatiladi va boshqa mijozlarga ko'rinmaydi. Mutaxassis ularni faqat siz yordam markazida ruxsat berganda, 24 soat davomida ko'radi; har bir ko'rish jurnalga yoziladi.","Загруженные документы используются только для вашей работы и не видны другим клиентам. Специалист видит их только с вашего разрешения в центре помощи в течение 24 часов; каждый просмотр записывается в журнал.") }}</li>
+<li>{{ L("Hujjatlar matni tahlil uchun Anthropic (Claude) sun'iy intellekt xizmatiga yuboriladi.","Текст документов передаётся для анализа в ИИ-сервис Anthropic (Claude).") }}</li>
+<li>{{ L("Reestrga tovar kodi, narx va mamlakatlar firma nomisiz, umumlashtirilgan holda yoziladi.","В реестр записываются код товара, цена и страны — обезличенно, без названий фирм.") }}</li>
+<li>{{ L("Telefon raqamingiz akkauntni tasdiqlash, parolni tiklash va xabarnomalar uchun ishlatiladi; uchinchi shaxslarga berilmaydi.","Номер телефона используется для подтверждения аккаунта, восстановления пароля и уведомлений; третьим лицам не передаётся.") }}</li>
+<li>{{ L("Tarif limitlari va narxlari «Tarif va obuna» bo'limida. Bitta telefon raqamiga bitta akkaunt.","Лимиты и цены тарифов — в разделе «Тариф и подписка». Один номер телефона — один аккаунт.") }}</li>
+<li>{{ L("Qoidabuzarlik (boshqa birovning hujjati, tizimni buzishga urinish) aniqlansa, akkaunt to'xtatiladi.","При нарушениях (чужие документы, попытки взлома) аккаунт блокируется.") }}</li>
+</ol>
+<div class="k">{{ L("Savollar: saytdagi Yordam markazi.","Вопросы: Центр помощи на сайте.") }}</div>
+<div class="lang" style="align-self:flex-start"><button type="button" data-lang="uz" onclick="setLang('uz')">UZ</button><button type="button" data-lang="ru" onclick="setLang('ru')">RU</button></div>
+</div></main></body></html>

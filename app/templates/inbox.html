@@ -1,0 +1,45 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ L("Telegram, mijoz havolasi yoki saytdan","Из Telegram, по ссылке клиента или с сайта") }}</div><h1>{{ L("Kiruvchi hujjatlar","Входящие документы") }}</h1>{% endblock %}
+{% block body %}
+<div class="row">
+<section class="card" id="tg" style="display:flex;flex-direction:column;gap:10px">
+  <h2>Telegram</h2>
+  {% if not tg %}
+    <div class="k">{{ L("Telegram bot hozircha yoqilmagan (administrator sozlaydi).","Telegram-бот пока не включён (настраивает администратор).") }}</div>
+  {% elif tg.linked %}
+    <div><span class="pill p-ok">{{ L("Ulangan","Подключено") }}</span></div>
+    <div class="k">{{ L("Hujjatlarni (PDF, rasm, Excel) botga yuboring — ular shu ro'yxatga tushadi. Mijozning Telegram xabarini botga «Forward» qilsangiz ham bo'ladi.","Отправляйте документы (PDF, фото, Excel) боту — они попадут в этот список. Можно пересылать (Forward) сообщения клиентов боту.") }}{% if tg.bot %} <a href="https://t.me/{{ tg.bot }}" target="_blank" rel="noopener">@{{ tg.bot }}</a>{% endif %}</div>
+    <form method="post" action="/inbox/tg-link"><button class="btn sm" name="off" value="1">{{ L("Uzish","Отключить") }}</button></form>
+  {% elif tg.code and tg.bot %}
+    <a class="btn pri" style="align-self:flex-start" target="_blank" rel="noopener" href="https://t.me/{{ tg.bot }}?start={{ tg.code }}">{{ L("Telegram'da ochish va «Start» bosish","Открыть в Telegram и нажать «Start»") }}</a>
+    <div class="k">{{ L("Bot ochilgach «Start» ni bosing, keyin bu sahifani yangilang.","После открытия бота нажмите «Start», затем обновите эту страницу.") }}</div>
+  {% else %}
+    <div class="k">{{ L("Botni ulang — hujjatlarni to'g'ridan-to'g'ri Telegram'dan yuborasiz.","Подключите бота — документы можно будет отправлять прямо из Telegram.") }}</div>
+    <form method="post" action="/inbox/tg-link"><button class="btn pri">{{ L("Telegram'ni ulash","Подключить Telegram") }}</button></form>
+  {% endif %}
+</section>
+<form class="card" method="post" action="/inbox/upload" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:10px">
+  <h2>{{ L("Saytdan yuklash","Загрузить с сайта") }}</h2>
+  <input type="file" name="files" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xlsm,.xls,.txt,.csv">
+  <button class="btn" style="align-self:flex-start">{{ L("Yuklash","Загрузить") }}</button>
+</form>
+</div>
+<section class="card" id="links" style="display:flex;flex-direction:column;gap:10px">
+  <h2>{{ L("Mijoz uchun havola","Ссылка для клиента") }}</h2>
+  <div class="k">{{ L("Mijozga havola bering — u ro'yxatdan o'tmasdan hujjatlarni yuklaydi, ular shu yerga tushadi (bot ulangan bo'lsa Telegram'ga xabar keladi).","Дайте клиенту ссылку — он загрузит документы без регистрации, они попадут сюда (при подключённом боте придёт уведомление в Telegram).") }}</div>
+  <form method="post" action="/inbox/links/new" style="display:flex;gap:8px;flex-wrap:wrap"><input name="label" placeholder="{{ 'Mijoz nomi' }}" style="flex:1 1 240px" maxlength="80"><button class="btn pri">{{ L("Havola yaratish","Создать ссылку") }}</button></form>
+  {% if links %}<div class="scroll"><table><thead><tr><th>{{ L("Mijoz","Клиент") }}</th><th>{{ L("Havola","Ссылка") }}</th><th>{{ L("Fayllar","Файлов") }}</th><th></th></tr></thead><tbody>
+  {% for l in links %}<tr><td>{{ l.label }}</td><td><input readonly value="{{ site }}/yuklash/{{ l.token }}" class="mono" style="min-width:260px" onclick="this.select()"></td><td>{{ l.uploads }}</td>
+    <td style="white-space:nowrap"><form method="post" action="/inbox/links/{{ l.id }}" style="display:inline">{% if l.active %}<button class="btn sm" name="action" value="off">{{ L("To'xtatish","Остановить") }}</button>{% else %}<button class="btn sm" name="action" value="on">{{ L("Yoqish","Включить") }}</button>{% endif %}
+      <button class="btn sm" name="action" value="delete" onclick="return confirm('O\'chirilsinmi? / Удалить?')">✕</button></form></td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
+</section>
+<section class="card" style="padding:0"><h2 style="padding:16px 16px 0">{{ L("Fayllar","Файлы") }}</h2><div class="scroll"><table>
+<thead><tr><th>{{ L("Fayl","Файл") }}</th><th>{{ L("Qayerdan","Откуда") }}</th><th>{{ L("Sana","Дата") }}</th><th>{{ L("Holat","Статус") }}</th><th></th></tr></thead>
+<tbody>{% for r in rows %}<tr><td><a href="/inbox/{{ r.id }}/file">{{ r.name }}</a> <span class="k">{{ (r.size or 0) // 1024 }} KB</span></td>
+<td>{{ {'telegram':'Telegram','havola':L('Havola','Ссылка'),'sayt':L('Sayt','Сайт')}.get(r.src, r.src) }}{% if r.label %} <span class="k">· {{ r.label }}</span>{% endif %}</td><td>{{ r.created[:16] }}</td>
+<td>{% if r.used_job %}<a class="pill p-ok" href="/decl/{{ r.used_job }}">{{ L("ishlatilgan","использован") }} #{{ r.used_job }}</a>{% else %}<span class="pill p-info">{{ L("yangi","новый") }}</span>{% endif %}</td>
+<td><form method="post" action="/inbox/{{ r.id }}/delete" onsubmit="return confirm('O\'chirilsinmi? / Удалить?')"><button class="btn sm">✕</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="k">{{ L("Hozircha fayl yo'q.","Файлов пока нет.") }}</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="k">{{ L("Deklaratsiya yaratishda («Deklaratsiya XML») yangi fayllarni belgilab qo'shasiz.","При создании декларации («Декларация XML») новые файлы отмечаются галочкой.") }} <a href="/decl/new">{{ L("Deklaratsiya yaratish","Создать декларацию") }} →</a></div>
+{% endblock %}

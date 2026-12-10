@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin · AIS</div><h1>{{ L("Platformani tekshirish","Проверка платформы") }}</h1>{% endblock %}
+{% block body %}
+<section class="card">
+  <div class="k">{{ L("Sizning AIS bazangizdagi qabul qilingan deklaratsiyalar o'lchov sifatida olinadi: platforma ularni qayta hisoblaydi va natija AIS saqlagan bilan solishtiriladi.","В качестве эталона берутся принятые декларации из вашей базы АИС: платформа пересчитывает их и сравнивает с тем, что сохранил АИС.") }}</div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin-top:12px">
+    <div><div class="k">{{ L("Deklaratsiyalar","Деклараций") }}</div><b>{{ r.n }}</b> <span class="k">{% for k, n in r.regimes.items() %}{{ k }} {{ n }} {% endfor %}</span></div>
+    <div><div class="k">{{ L("To'lovlar mos","Платежи совпали") }}</div><b>{{ r.pay_ok }} / {{ r.n }}</b></div>
+    <div><div class="k">{{ L("Ketma-ket juftliklar","Последовательных пар") }}</div><b>{{ r.pairs }}</b></div>
+    <div><div class="k">{{ L("Qurilmadi","Не собрано") }}</div><b>{{ r.fail|length }}</b></div>
+  </div>
+</section>
+{% if r.pay_bad %}<section class="card" style="padding:0"><div style="padding:16px 18px 0"><h2>{{ L("To'lov farqlari (platforma / AIS)","Расхождения платежей (платформа / АИС)") }}</h2></div>
+<div class="scroll"><table><thead><tr><th>№</th><th>{{ L("Sana","Дата") }}</th><th>{{ L("Rejim","Режим") }}</th><th>{{ L("Farq","Разница") }}</th></tr></thead><tbody>
+{% for x in r.pay_bad %}<tr><td class="mono">{{ x.number }}</td><td>{{ x.date }}</td><td>{{ x.regime }}</td><td class="mono">{% if x.nopay %}<span class="k">{{ L("AIS'da to'lov saqlanmagan (qoralama?)","В АИС платежи не сохранены (черновик?)") }}</span> {% endif %}{% for t, v in x.diff.items() %}{{ t }}: {{ '{:,.2f}'.format(v[0]) }} / {{ '{:,.2f}'.format(v[1]) }}; {% endfor %}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
+{% if r.val %}<section class="card"><h2>{{ L("Qabul qilingan deklaratsiyalarda chiqqan «XATO»lar","«Ошибки» на принятых декларациях") }}</h2>
+{% for k, n in r.val.most_common(20) %}<div class="warn">{{ n }} × {{ k }}</div>{% endfor %}</section>{% endif %}
+{% if r.leak %}<section class="card" style="padding:0"><div style="padding:16px 18px 0"><h2>{{ L("Shablondan qolib ketadigan grafalar","Графы, остающиеся от шаблона") }}</h2>
+<div class="k">{{ L("Kompaniya ma'lumoti (8/9/14/28-grafa yozilishi) o'zgargan bo'lsa — bu kompaniya rekvizitlarini yangilash kerakligini bildiradi.","Если отличаются данные компании (написание граф 8/9/14/28) — нужно обновить реквизиты компании.") }}</div></div>
+<div class="scroll"><table><thead><tr><th>Teg</th><th>{{ L("Soni","Кол-во") }}</th><th>{{ L("Misol (№: shablon → AIS)","Пример (№: шаблон → АИС)") }}</th></tr></thead><tbody>
+{% for k, n in r.leak.most_common(30) %}{% set e = r.leak_ex[k] %}<tr><td class="mono">{{ k }}</td><td>{{ n }}</td><td class="k">{{ e[0] }}: {{ (e[1] or '—')|truncate(60) }} → {{ (e[2] or '—')|truncate(60) }}</td></tr>{% endfor %}
+</tbody></table></div></section>{% endif %}
+{% if r.fail %}<section class="card"><h2>{{ L("Qurilmagan","Не собраны") }}</h2>{% for i, e in r.fail %}<div class="k mono">#{{ i }}: {{ e }}</div>{% endfor %}</section>{% endif %}
+{% endblock %}

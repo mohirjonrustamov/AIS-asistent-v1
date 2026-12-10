@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}{% from "_jobstatus.html" import tr, L %}
+{% block head %}<div class="sub" data-i18n="tn.title">TN VED kodini aniqlash</div><h1>#{{ j.id }}</h1>{% endblock %}
+{% block body %}
+<section class="card"><div class="k" data-i18n="tn.desc2">Tavsif</div><div>{{ inp.desc or '—' }}</div>
+{% for f in inp.files or [] %}<span class="pill p-grey">{{ f.name }}</span> {% endfor %}</section>
+{% if rep._questions %}<section class="card"><h2 data-i18n="tn.q">Aniqlik uchun savollar</h2>{% for q in rep._questions %}<div class="warn">{{ tr(q) }}</div>{% endfor %}</section>{% endif %}
+{% for it in rep['items'] or [] %}
+<section class="card" style="display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:flex-start">
+    <div><div class="k">{{ it.goods }}</div>
+      <div style="font-size:30px;font-weight:700;letter-spacing:.03em;margin-top:4px">{{ (it.code or '')[:4] }} {{ (it.code or '')[4:6] }} {{ (it.code or '')[6:9] }} {{ (it.code or '')[9:] }}</div></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <span class="pill {{ {'yuqori':'p-ok',"o'rta":'p-warn','past':'p-err'}.get(it.confidence,'p-grey') }}"><span data-i18n="tn.conf">Ishonch</span>: {{ L(it.confidence, {'yuqori':'высокая',"o'rta":'средняя','past':'низкая'}.get(it.confidence, it.confidence)) }}</span>
+      {% if it.verified %}<span class="pill p-ok" data-i18n="tn.ver">bazada bor ✓</span>{% else %}<span class="pill p-err" data-i18n="tn.nover">bazada topilmadi — tekshiring</span>{% endif %}
+      {% if it.unit %}<span class="pill p-grey">{{ it.unit }}</span>{% endif %}
+      {% if it.status2025 %}<span class="pill p-info">{{ tr(it.status2025) }}</span>{% endif %}
+    </div>
+  </div>
+  {% if it.mxik %}<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#F5F3FF;border-radius:8px;padding:10px 12px">
+    <span class="k">MXIK (tasnif.soliq.uz)</span><b class="mono" style="font-size:16px">{{ it.mxik.code }}</b><span>{{ it.mxik.name }}</span>
+    {% if it.mxik.confidence is not none %}<span class="pill {{ 'p-ok' if it.mxik.confidence >= 0.8 else ('p-warn' if it.mxik.confidence >= 0.6 else 'p-err') }}">{{ (it.mxik.confidence * 100)|round|int }}%</span>{% endif %}
+    {% if it.mxik.alts %}<details style="width:100%"><summary class="k" style="cursor:pointer">{{ L("Boshqa variantlar","Другие варианты") }}</summary>{% for a in it.mxik.alts %}<div class="k"><span class="mono">{{ a.code }}</span> — {{ a.name }}</div>{% endfor %}</details>{% endif %}
+  </div>{% elif it.code %}<div class="k">MXIK: {{ L("topilmadi — ","не найден — ") }}<a href="https://tasnif.soliq.uz/" target="_blank" rel="noopener">tasnif.soliq.uz</a></div>{% endif %}
+  {% if it.name_path %}<div style="background:#F7FBFD;border-radius:8px;padding:12px;line-height:1.6">{% for n in it.name_path %}<div style="padding-left:{{ loop.index0 * 16 }}px">{{ '→ ' if not loop.first }}{{ n }}</div>{% endfor %}</div>{% endif %}
+  {% if it.reasoning %}<div><h2 data-i18n="tn.why">Asoslash</h2><ol style="margin:0;padding-left:20px">{% for r in it.reasoning %}<li>{{ tr(r) }}</li>{% endfor %}</ol></div>{% endif %}
+  {% if it.rejected %}<div><h2 data-i18n="tn.rej">Rad etilgan variantlar</h2><ul style="margin:0;padding-left:20px">{% for r in it.rejected %}<li>{{ tr(r) }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if it.explanatory %}<div class="k">Пояснения: {{ tr(it.explanatory) }}</div>{% endif %}
+  {% for q in it.questions or [] %}<div class="warn">{{ tr(q) }}</div>{% endfor %}
+</section>
+{% endfor %}
+<div class="k"><span data-i18n="tn.heads">Ko'rib chiqilgan pozitsiyalar</span>: {{ (rep._headings or [])|join(', ') }} · {{ rep._model }}</div>
+<div class="k" data-i18n="tn.note">Yakuniy tasniflash huquqi Bojxona qo'mitasida. Murakkab holatda dastlabki qaror olish tavsiya etiladi.</div>
+{% endblock %}

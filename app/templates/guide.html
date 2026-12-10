@@ -1,0 +1,45 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}
+{% block title %}{% if cur %}{{ cur.n }}-grafa «{{ cur.t_uz }}» qanday to'ldiriladi (ИМ 40) — AIS asistent{% else %}BYD grafalari qo'llanmasi: import (ИМ 40), 2773-son yo'riqnoma — AIS asistent{% endif %}{% endblock %}
+{% block meta %}{% if cur %}{{ seo(cur.n ~ "-grafa «" ~ cur.t_uz ~ "» — BYD to'ldirish (ИМ 40)", (cur.b_uz|replace('\n', ' '))[:155], "/qollanma/" ~ cur.slug) }}{% else %}{{ seo("BYD grafalari qo'llanmasi (ИМ 40) — AIS asistent", "Import (ИМ 40) rejimida bojxona yuk deklaratsiyasining har bir grafasi qanday to'ldirilishi — 2773-son yo'riqnomaning 5-bobi matni, o'zbek va rus tillarida.", "/qollanma") }}{% endif %}{% endblock %}
+{% block headx %}<style>
+.gl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:22px;align-items:start}
+.toc{position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;display:flex;flex-direction:column;gap:2px;padding-right:6px}
+.toc a{display:flex;gap:10px;padding:7px 10px;border-radius:10px;color:var(--muted);font-size:14px}
+.toc a b{font-family:var(--mono);font-size:12px;color:var(--acc);min-width:28px}
+.toc a:hover,.toc a.on{background:rgba(56,189,248,.08);color:var(--ink);text-decoration:none}
+.txt{white-space:pre-line;line-height:1.75}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cards a{display:flex;gap:12px;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);transition:border-color .25s,transform .25s var(--ease)}
+.cards a:hover{border-color:rgba(56,189,248,.5);transform:translateY(-2px);text-decoration:none}
+.cards b{font-family:var(--mono);color:var(--acc);min-width:30px}
+@media (max-width:900px){.gl{grid-template-columns:minmax(0,1fr)}.toc{display:none}}
+</style>{% endblock %}
+{% block body %}
+{% if not cur %}
+<div class="rv">
+<span class="kicker">{{ L("Qo'llanma","Руководство") }}</span>
+<h1>{{ L("BYD grafalari: import (ИМ 40)","Графы ГТД: импорт (ИМ 40)") }}</h1>
+<p class="lead">{{ L("2773-son yo'riqnomaning 5-bobi bo'yicha har bir grafa qanday to'ldiriladi — rasmiy matn, o'zbek va rus tillarida. Grafani tanlang.","Как заполняется каждая графа по главе 5 Инструкции № 2773 — официальный текст на узбекском и русском. Выберите графу.") }}</p>
+</div>
+<div class="cards rv" style="animation-delay:.08s">{% for g in items %}<a href="/qollanma/{{ g.slug }}"><b>{{ g.n }}</b><span>{{ L(g.t_uz, g.t_ru or g.t_uz) }}</span></a>{% endfor %}</div>
+{% else %}
+<div class="gl">
+  <nav class="toc">{% for g in items %}<a href="/qollanma/{{ g.slug }}" class="{{ 'on' if g.slug == cur.slug }}"><b>{{ g.n }}</b><span>{{ L(g.t_uz, g.t_ru or g.t_uz) }}</span></a>{% endfor %}</nav>
+  <article class="rv">
+    <span class="kicker"><a href="/qollanma">{{ L("Qo'llanma","Руководство") }}</a> · ИМ 40</span>
+    <h1>{{ L(cur.n ~ "-grafa. " ~ cur.t_uz, "Графа " ~ cur.n ~ ". " ~ (cur.t_ru or cur.t_uz)) }}</h1>
+    <section class="card txt">{{ L(cur.b_uz, cur.b_ru or cur.b_uz) }}</section>
+    <div class="muted small" style="margin-top:10px">{{ L("Manba: O'zbekiston Respublikasi Davlat bojxona qo'mitasining 2773-son yo'riqnomasi, 5-bob (lex.uz). Matn ma'lumot uchun; amaldagi tahririni lex.uz'da tekshiring.","Источник: Инструкция ГТК Республики Узбекистан № 2773, глава 5 (lex.uz). Текст для справки; действующую редакцию проверяйте на lex.uz.") }}</div>
+    <div style="display:flex;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap">
+      {% if prev %}<a class="btn sm" href="/qollanma/{{ prev.slug }}">← {{ L(prev.n ~ "-grafa", "графа " ~ prev.n) }}</a>{% else %}<span></span>{% endif %}
+      {% if next %}<a class="btn sm" href="/qollanma/{{ next.slug }}">{{ L(next.n ~ "-grafa", "графа " ~ next.n) }} →</a>{% endif %}
+    </div>
+    <section class="cta-band">
+      <h2>{{ L("Bu grafani AIS asistent to'ldiradi","Эту графу заполнит AIS asistent") }}</h2>
+      <p>{{ L("Hujjatlarni yuklang — grafalar yo'riqnoma bo'yicha to'ldiriladi, har birining manbasi ko'rsatiladi.","Загрузите документы — графы заполнятся по Инструкции, у каждой указан источник.") }}</p>
+      <a class="btn pri" href="/demo">{{ L("Demo'ni ko'rish","Смотреть демо") }} →</a>
+    </section>
+  </article>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin · {{ L("ish","работа") }} #{{ j.id }} · <span data-i18n="nav.{{ j.module }}">{{ j.module }}</span></div><h1 data-i18n="hp.view">Hujjatlarni ko'rish</h1>{% endblock %}
+{% block body %}
+<div class="warn" data-i18n="aj.note">Bu ko'rish mijoz jurnaliga yozildi. Hujjatlarni faqat murojaatni hal qilish uchun ishlating.</div>
+<section class="card"><h2 data-i18n="rev.files">Yuklangan hujjatlar</h2>{% for f in files %}<div><a href="/admin/job/{{ j.id }}/file/{{ loop.index0 }}?t={{ t.id if t else 0 }}">{{ f.name }}</a></div>{% else %}—{% endfor %}
+{% if j.error %}<div class="warn" style="background:var(--errbg);color:var(--err);margin-top:10px">{{ j.error }}</div>{% endif %}</section>
+{% if decl != '{}' %}<details class="card" open><summary style="cursor:pointer;font-weight:600">{{ L("Deklaratsiya ma'lumoti","Данные декларации") }}</summary><pre class="mono" style="white-space:pre-wrap;max-height:600px;overflow:auto">{{ decl }}</pre></details>{% endif %}
+<details class="card"><summary style="cursor:pointer;font-weight:600">{{ L("Natija / AI javobi","Результат / ответ ИИ") }}</summary><pre class="mono" style="white-space:pre-wrap;max-height:600px;overflow:auto">{{ res }}</pre></details>
+{% if t %}<a class="btn" href="/admin/ticket/{{ t.id }}">← #{{ t.id }}</a>{% endif %}
+{% endblock %}

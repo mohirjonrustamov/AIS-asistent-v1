@@ -1,0 +1,33 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}{% from "_jobstatus.html" import status, ais %}
+{% block head %}<div class="sub" data-i18n="home.hello">Xush kelibsiz</div><h1 data-i18n="home.title">Bosh konsol</h1>{% endblock %}
+{% block body %}
+<section class="drop">
+  <div style="font-size:18px;font-weight:600" data-i18n="home.new">Yangi deklaratsiya</div>
+  <div class="sub">INV · PL · CMR · {{ L("tranzit — PDF, rasm, Excel","транзит — PDF, фото, Excel") }}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">
+    <a class="btn pri" href="/decl/new" data-i18n="home.new">Yangi deklaratsiya</a>
+    <a class="btn" href="/check/new" data-i18n="home.check">Hujjatlarni tekshirish</a>
+    <a class="btn" href="/tnved" data-i18n="nav.tnved">TN VED kodi</a>
+    <a class="btn" href="/tranzit" data-i18n="nav.tranzit">Tranzit Excel</a>
+  </div>
+</section>
+{% if warns %}<section class="card"><h2 data-i18n="home.warn">Ogohlantirishlar</h2>
+{% for w in warns %}<a href="/company/{{ w.cid }}" style="text-decoration:none"><div class="warn" style="{{ 'background:var(--errbg);color:var(--err)' if w.lvl == 'err' }}"><span class="t-uz">{{ w.uz }}</span><span class="t-ru">{{ w.ru }}</span></div></a>{% endfor %}</section>{% endif %}
+<section class="grid">
+  <div class="card">{% if usage.trial %}<div class="k"><span class="t-uz">Bepul sinov amallari</span><span class="t-ru">Бесплатные пробные действия</span></div>{% else %}<div class="k" data-i18n="plan.left">Bu oy ishlatilgan</div>{% endif %}<div class="v">{{ usage.month }}{% if u.role != 'admin' %}<span class="k"> / {{ u.monthly_limit }}</span>{% endif %}</div></div>
+  <div class="card"><div class="k" data-i18n="nav.companies">Kompaniyalar</div><div class="v">{{ comps|length }}</div></div>
+</section>
+<section class="card" style="padding:0">
+  <h2 style="padding:16px 16px 0" data-i18n="home.recent">Oxirgi ishlar</h2>
+  {% if jobs %}
+  <div class="scroll"><table>
+  <thead><tr><th data-i18n="c.no">YBD №</th><th data-i18n="c.company">Kompaniya</th><th data-i18n="c.module">Modul</th><th data-i18n="c.date">Sana</th><th data-i18n="c.state">Holat</th><th data-i18n="c.ais">AIS</th><th></th></tr></thead>
+  <tbody>{% for j in jobs %}
+  <tr><td><a href="/{{ {'decl':'decl','check':'check','tnved':'tnved','tranzit':'tranzit'}[j.module] }}/{{ j.id }}">{{ j.decl.number or ('#' ~ j.id) }}</a></td>
+  <td>{{ j.cname or '—' }}</td><td><span data-i18n="nav.{{ j.module }}">{{ {'decl':'Deklaratsiya XML','check':'Tekshiruv','tnved':'TN VED kodi','tranzit':'Tranzit Excel'}[j.module] }}</span></td>
+  <td>{{ j.created[:16] }}</td><td>{{ status(j.status) }}</td><td>{{ ais(j.ais_status) if j.module == 'decl' else '' }}</td>
+  <td><form method="post" action="/job/{{ j.id }}/delete" style="display:inline" onsubmit="return confirm(document.documentElement.lang==='ru'?'Удалить из списка?':'Ro\'yxatdan o\'chirilsinmi?')"><input type="hidden" name="next" value="/kabinet"><button class="btn sm" title="O'chirish / Удалить" aria-label="delete">🗑</button></form></td></tr>
+  {% endfor %}</tbody></table></div>
+  {% else %}<p class="sub" style="padding:0 16px 16px" data-i18n="home.empty">Hozircha hech narsa yo'q. Kompaniya yaratishdan boshlang.</p>{% endif %}
+</section>
+{% endblock %}

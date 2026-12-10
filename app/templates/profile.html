@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ u.login }}</div><h1>{{ L("Profil","Профиль") }}</h1>{% endblock %}
+{% block body %}
+<form class="card" method="post" action="/profile" style="display:flex;flex-direction:column;gap:16px;max-width:900px">
+  <div class="k">{{ L("Bu ma'lumotlar har bir yangi deklaratsiyada 14 va 54-grafalarga avtomatik yoziladi (kompaniya shablonidagi qiymatlar o'rniga).","Эти данные автоматически подставляются в графы 14 и 54 каждой новой декларации (вместо значений из шаблона компании).") }}</div>
+  <label class="f" style="max-width:420px">{{ L("Ism (saytda ko'rinadigan)","Имя (отображается на сайте)") }}<input name="name" value="{{ u.name or '' }}"></label>
+  <section>
+    <h2>{{ L("14-grafa — Deklarant / bojxona brokeri","Графа 14 — Декларант / таможенный брокер") }}</h2>
+    <div class="grid">{% for k, uz, ru in fields[:3] %}
+      <label class="f">{{ L(uz, ru) }}<input name="{{ k }}" value="{{ pf.get(k, '') }}" {% if k == 'broker_inn' %}inputmode="numeric" maxlength="9"{% endif %}></label>{% endfor %}</div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px"><button type="button" class="btn sm" id="br_fill">{{ L("STIR bo'yicha Soliq bazasidan to'ldirish","Заполнить из базы налоговой по ИНН") }}</button><span class="k" id="br_msg"></span></div>
+  </section>
+  <section>
+    <h2>{{ L("54-grafa — Deklarant (shaxs)","Графа 54 — Декларант (физ. лицо)") }}</h2>
+    <div class="grid">{% for k, uz, ru in fields[3:] %}
+      <label class="f">{{ L(uz, ru) }}<input name="{{ k }}" value="{{ pf.get(k, '') }}" {% if k == 'decl_pinfl' %}inputmode="numeric" maxlength="14"{% endif %}{% if k == 'decl_email' %} type="email"{% endif %}></label>{% endfor %}</div>
+    <div class="k" style="margin-top:6px">{{ L("Mijoz bilan broker shartnomasi raqami (54-grafa) har bir kompaniyada alohida — kompaniya shablonidan olinadi.","Номер договора брокера с клиентом (графа 54) у каждой компании свой — берётся из шаблона компании.") }}</div>
+  </section>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <button class="btn pri">{{ L("Saqlash","Сохранить") }}</button>
+    <a class="btn" href="/account">🔒 {{ L("Parol va 2FA","Пароль и 2FA") }}</a>
+  </div>
+</form>
+<script>
+(function () {
+  var b = document.getElementById('br_fill'); if (!b) return;
+  var q = function (n) { return document.querySelector('input[name="' + n + '"]'); }, m = document.getElementById('br_msg');
+  var RU = function () { return document.documentElement.lang === 'ru'; };
+  b.addEventListener('click', function () {
+    var inn = (q('broker_inn').value || '').replace(/\D/g, '');
+    if (inn.length !== 9) { m.textContent = RU() ? 'Введите ИНН брокера (9 цифр)' : 'Broker STIRini kiriting (9 raqam)'; return; }
+    m.textContent = '…';
+    fetch('/api/soliq/company?inn=' + inn).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.found) { m.textContent = '✕ ' + window.bi(d.error); return; }
+      var nm = q('broker_name'), ad = q('broker_address');
+      nm.value = d.name_ais || d.name || nm.value;
+      if (d.address) ad.value = d.address;
+      m.textContent = '✓ ' + (d.name || '') + ' — ' + (RU() ? 'проверьте и сохраните' : 'tekshirib saqlang');
+    }).catch(function () { m.textContent = '✕'; });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L, tst %}
+{% block head %}<div class="sub">Admin</div><h1 data-i18n="nav.tickets">Murojaatlar</h1>{% endblock %}
+{% block body %}
+<div style="display:flex;gap:8px;flex-wrap:wrap">{% for s in ['', 'yangi', 'jarayonda', 'javob berildi', 'yopilgan'] %}<a class="btn sm {{ 'pri' if st == s }}" href="/admin/tickets{{ '?status=' ~ s if s }}">{{ tst(s) if s else L('hammasi','все') }}</a>{% endfor %}</div>
+<section class="card" style="padding:0"><div class="scroll"><table>
+<thead><tr><th>#</th><th data-i18n="hp.subject">Mavzu</th><th data-i18n="adm.login">Login</th><th data-i18n="c.state">Holat</th><th data-i18n="hp.access">Ruxsat</th><th>{{ L('Xabar','Сообщ.') }}</th><th data-i18n="c.date">Sana</th></tr></thead>
+<tbody>{% for t in rows %}<tr><td><a href="/admin/ticket/{{ t.id }}">{{ t.id }}</a></td><td><a href="/admin/ticket/{{ t.id }}"><b>{{ t.subject }}</b></a>{% if t.job_id %} <span class="k">· {{ L("ish","работа") }} #{{ t.job_id }}</span>{% endif %}</td><td style="white-space:nowrap">{{ t.login }}</td>
+<td><span class="pill {{ {'yangi':'p-vio','jarayonda':'p-warn','javob berildi':'p-ok','yopilgan':'p-grey'}.get(t.status,'p-grey') }}">{{ tst(t.status) }}</span></td>
+<td>{% if t.grant_until and t.grant_until > now %}<span class="pill p-ok">{{ L(t.grant_until[:16] ~ ' gacha', 'до ' ~ t.grant_until[:16]) }}</span>{% else %}—{% endif %}</td><td>{{ t.n }}</td><td class="k">{{ t.updated[:16] }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

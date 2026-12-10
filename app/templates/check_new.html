@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block head %}<div class="sub" data-i18n="nav.check">Tekshiruv</div><h1 data-i18n="chk.title">Hujjatlarni tekshirish</h1>{% endblock %}
+{% block body %}
+<form class="card" method="post" action="/check/new" enctype="multipart/form-data" data-wait style="display:flex;flex-direction:column;gap:14px">
+  <label class="f"><span data-i18n="chk.company">Kompaniya (ixtiyoriy — uning kontraktlari ham ulanadi)</span><select name="company_id">
+    <option value="0" data-i18n="chk.none">kompaniyasiz</option>
+    {% for c in comps %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+  <div class="drop"><label class="f" style="width:100%;max-width:620px"><span data-i18n="chk.files">Yukning barcha hujjatlari</span>
+    <input type="file" name="files" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xlsm,.xls,.txt,.csv"></label></div>
+  <button class="btn pri" style="align-self:flex-start" data-i18n="chk.go">Tekshirish</button>
+</form>
+{% endblock %}

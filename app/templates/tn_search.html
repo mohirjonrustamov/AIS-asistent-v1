@@ -1,0 +1,27 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}
+{% block title %}{{ (q ~ ' — ') if q else '' }}TN VED kodini qidirish (ТН ВЭД) — AIS asistent{% endblock %}
+{% block meta %}{{ seo("TN VED kodini qidirish — AIS asistent", "O'zbekiston TN VED (ТН ВЭД) klassifikatori bo'yicha bepul qidiruv: tovar nomi yoki kod boshlanishi bo'yicha 10 xonali kod va qo'shimcha o'lchov birligi.", "/kod-qidiruv", not q) }}{% endblock %}
+{% block body %}
+<div class="rv">
+<span class="kicker">{{ L("Bepul vosita","Бесплатный инструмент") }}</span>
+<h1>{{ L("TN VED kodini qidirish","Поиск кода ТН ВЭД") }}</h1>
+<p class="lead">{{ L("Klassifikatordagi " ~ '{:,}'.format(count).replace(',', ' ') ~ " ta 10 xonali kod. Tovar nomini ruscha yozing (masalan «швейные машины») yoki kod boshini kiriting (8452).","В классификаторе " ~ '{:,}'.format(count).replace(',', ' ') ~ " 10-значных кодов. Введите название по-русски (например «швейные машины») или начало кода (8452).") }}</p>
+</div>
+<form class="card rv" method="get" action="/kod-qidiruv" style="display:flex;gap:10px;flex-wrap:wrap;animation-delay:.06s">
+  <input name="q" value="{{ q }}" placeholder="швейные машины / 8452" style="flex:1 1 300px" autofocus>
+  <button class="btn pri">{{ L("Qidirish","Найти") }}</button>
+</form>
+{% if limited %}<div class="errbox" style="margin-top:14px">{{ L("Juda ko'p so'rov — bir daqiqadan keyin qayta urinib ko'ring.","Слишком много запросов — попробуйте через минуту.") }}</div>{% endif %}
+{% if q and not res and not limited %}<div class="note" style="margin-top:14px">{{ L("Topilmadi. So'zni qisqartirib yoki boshqa so'z bilan yozing. Aniq kodni hujjat, rasm yoki Excel invoys bo'yicha AI topib beradi — ro'yxatdan o'ting.","Не найдено. Сократите слово или попробуйте синоним. Точный код по документу, фото или Excel-инвойсу подберёт ИИ — зарегистрируйтесь.") }}</div>{% endif %}
+{% if res %}
+<section class="card rv" style="padding:0;margin-top:16px;overflow:auto;animation-delay:.1s"><table>
+<thead><tr><th>{{ L("Kod","Код") }}</th><th>{{ L("Tavsif","Описание") }}</th><th>{{ L("Birlik","Ед.") }}</th></tr></thead>
+<tbody>{% for r in res %}<tr><td class="mono" style="white-space:nowrap"><a href="/kalkulyator?hs={{ r.code }}">{{ r.fmt }}</a></td><td>{{ r.title }}</td><td>{{ r.unit }}</td></tr>{% endfor %}</tbody></table></section>
+<div class="muted small" style="margin-top:8px">{{ L("Kod ustiga bosing — to'lov kalkulyatoriga o'tadi.","Нажмите на код — откроется калькулятор платежей.") }} {% if res|length >= 80 %}{{ L("Faqat birinchi 80 ta natija ko'rsatildi — so'rovni aniqlashtiring.","Показаны первые 80 результатов — уточните запрос.") }}{% endif %}</div>
+{% endif %}
+<section class="cta-band rv">
+  <h2>{{ L("Kodni hujjatdan avtomatik topish","Код по документу — автоматически") }}</h2>
+  <p>{{ L("Invoys, rasm yoki Excel yuklang — tizim kod variantlarini asoslash bilan beradi va tovarlar bazangizda eslab qoladi.","Загрузите инвойс, фото или Excel — система предложит варианты кода с обоснованием и запомнит в вашей базе товаров.") }}</p>
+  <a class="btn pri" href="/register">{{ L("Bepul boshlash","Начать бесплатно") }} →</a>
+</section>
+{% endblock %}

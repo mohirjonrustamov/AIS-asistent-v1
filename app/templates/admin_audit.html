@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L, act %}
+{% block head %}<div class="sub" data-i18n="au.sub">O'chirib bo'lmaydi · mijozlar o'zlariga tegishlisini ko'radi</div><h1 data-i18n="nav.audit">Jurnal</h1>{% endblock %}
+{% block body %}
+<section class="card" style="padding:0"><div class="scroll"><table>
+<thead><tr><th data-i18n="c.date">Vaqt</th><th>{{ L('Kim','Кто') }}</th><th>{{ L('Harakat','Действие') }}</th><th>{{ L('Obyekt','Объект') }}</th><th>{{ L('Asos','Основание') }}</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td class="k">{{ r.created }}</td><td>{{ r.actor }}</td><td>{{ act(r.action) }}</td><td>{{ r.object or '' }}</td><td class="k">{{ r.reason or '' }}</td></tr>{% else %}<tr><td colspan="5" class="k">—</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

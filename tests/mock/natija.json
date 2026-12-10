@@ -1,0 +1,112 @@
+{
+ "patch": {
+  "exporter": {
+   "name": "OÜ SAMPLECHEM",
+   "address": "10111, Tallinn, Estonia"
+  },
+  "trade_country": "233",
+  "dispatch_country": "156",
+  "currency": "840",
+  "delivery": {
+   "incoterm": "DAP",
+   "code": "14",
+   "place": "Gazli",
+   "P53T1": "50",
+   "P241T1": "02"
+  },
+  "transport": {
+   "departure": {
+    "type": "30",
+    "number": "123ABC01/12ABC01",
+    "country": "398"
+   },
+   "border": {
+    "type": "30",
+    "number": "123ABC01/12ABC01",
+    "country": "398"
+   }
+  },
+  "border_post": "27002",
+  "invoice": [
+   {
+    "number": "244",
+    "date": "2026-10-08"
+   }
+  ],
+  "contract": {
+   "number": "SMP-01/07-1",
+   "date": "2026-07-10"
+  },
+  "documents": [
+   {
+    "code": "220",
+    "abbr": "ИНВ",
+    "number": "244",
+    "date": "2026-10-08"
+   },
+   {
+    "code": "202",
+    "abbr": "СМР",
+    "number": "244",
+    "date": "2026-10-24"
+   },
+   {
+    "code": "301",
+    "abbr": "КНТ",
+    "number": "SMP-01/07-1",
+    "date": "2026-07-10"
+   },
+   {
+    "code": "701",
+    "abbr": "СПТИМ",
+    "number": "26C0000M0000/00001",
+    "date": "2026-11-06"
+   }
+  ],
+  "payment_doc": {
+   "idn": "200987650201234560260200008"
+  },
+  "items": [
+   {
+    "no": 1,
+    "description": "Молекулярное сито (синтетический цеолит) типа 4A, гранулы 1,6-2,5 мм",
+    "brand": "Brand",
+    "hs": "2842100008",
+    "hs_alt": [
+     "3824999999"
+    ],
+    "origin": "156",
+    "gross": 21609,
+    "net": 21000,
+    "invoice_value": 57750,
+    "qty": 21,
+    "qty_unit": "т",
+    "places": 21,
+    "pkg_count": 21,
+    "pkg_type": "поддон",
+    "P16T2": "00",
+    "duty_rate": 0
+   }
+  ]
+ },
+ "sources": {
+  "items.0": "Invoice 244",
+  "transport": "CMR box 25"
+ },
+ "doc_index": [
+  {
+   "file": "INV.jpg",
+   "page": 1,
+   "kind": "invoice",
+   "number": "244"
+  },
+  {
+   "file": "CMR.jpg",
+   "page": 1,
+   "kind": "cmr",
+   "number": "244"
+  }
+ ],
+ "warnings": [],
+ "confidence": 0.93
+}

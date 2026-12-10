@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin</div><h1 data-i18n="nav.kb">Bilimlar bazasi</h1>{% endblock %}
+{% block body %}
+<section class="grid">
+  <div class="card"><div class="k">{{ L("TN VED fayllari","Файлы ТН ВЭД") }}</div><div class="v">{{ st.files }}</div></div>
+  <div class="card"><div class="k">{{ L("10 xonali kodlar","10-значные коды") }}</div><div class="v">{{ st.codes }}</div></div>
+  <div class="card"><div class="k">{{ L("4 xonali pozitsiyalar","4-значные позиции") }}</div><div class="v">{{ st.headings }}</div></div>
+  <div class="card"><div class="k">Пояснения</div><div class="v">{{ st.poy }}</div></div>
+  <div class="card"><div class="k">{{ L("Tranzit shabloni","Шаблон транзита") }}</div><div class="v" style="font-size:18px">{{ L('✓ bor','✓ есть') if tz else L("✕ yo'q",'✕ нет') }}</div></div>
+</section>
+<form class="card" method="post" action="/admin/kb" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:12px">
+  <h2>{{ L("Fayllarni yuklash","Загрузка файлов") }}</h2>
+  <div class="k">{{ L("TN VED: .md fayllar yoki tnved_baza.json to'plami. Tranzit: 2.xlsx shabloni. Bir xil nomli fayl almashtiriladi.","ТН ВЭД: файлы .md или пакет tnved_baza.json. Транзит: шаблон 2.xlsx. Файл с тем же именем заменяется.") }}</div>
+  <input type="file" name="files" multiple accept=".md,.xlsx,.json" required>
+  <button class="btn pri" style="align-self:flex-start" data-i18n="cell.upload">Yuklash</button>
+</form>
+<section class="card"><h2>{{ L("Yuklangan fayllar","Загруженные файлы") }}</h2><div class="k">{% for f in files %}{{ f }}<br>{% else %}—{% endfor %}</div></section>
+{% endblock %}

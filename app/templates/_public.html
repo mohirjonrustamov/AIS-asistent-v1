@@ -1,0 +1,45 @@
+{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AIS asistent{% endblock %}</title>
+{% block meta %}{% endblock %}
+<link rel="preload" href="/static/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/public.css?v=20261202">
+<script src="/static/i18n.js?v=20261202b"></script>
+{% block headx %}{% endblock %}
+</head>
+<body>
+<div class="bgfx" aria-hidden="true"><div class="grid"></div><div class="orb"></div></div>
+{% set p = request.url.path %}
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="/"><i>A</i><span>AIS asistent</span></a>
+    <nav>
+      <div class="links">
+        <a href="/demo" class="{{ 'on' if p.startswith('/demo') }}">Demo</a>
+        <a href="/darslik" class="{{ 'on' if p.startswith('/darslik') }}">{{ L("Darsliklar","Уроки") }}</a>
+        <a href="/kalkulyator" class="{{ 'on' if p.startswith('/kalkulyator') }}">{{ L("Kalkulyator","Калькулятор") }}</a>
+        <a href="/kod-qidiruv" class="{{ 'on' if p.startswith('/kod-qidiruv') }}">{{ L("TN VED","ТН ВЭД") }}</a>
+        <a href="/qollanma" class="{{ 'on' if p.startswith('/qollanma') }}">{{ L("Qo'llanma","Руководство") }}</a>
+      </div>
+      <div class="lang"><button type="button" data-lang="uz" onclick="setLang('uz')">UZ</button><button type="button" data-lang="ru" onclick="setLang('ru')">RU</button></div>
+      {% if request.session.get('uid') %}<a class="btn sm pri" href="/kabinet">{{ L("Kabinet","Кабинет") }}</a>
+      {% else %}<a class="btn sm hide-m" href="/login">{{ L("Kirish","Вход") }}</a><a class="btn sm pri" href="/register">{{ L("Bepul boshlash","Начать бесплатно") }}</a>{% endif %}
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+{% block body %}{% endblock %}
+</main>
+<footer>
+  <div class="wrap">
+    <span>© 2026 AIS asistent · {{ L("Mustaqil xizmat. GoldSoft yoki Bojxona qo'mitasining rasmiy mahsuloti emas.","Независимый сервис. Не является официальным продуктом GoldSoft или Таможенного комитета.") }}</span>
+    <span class="fl"><a href="/demo">Demo</a><a href="/darslik">{{ L("Darsliklar","Уроки") }}</a><a href="/kalkulyator">{{ L("Kalkulyator","Калькулятор") }}</a><a href="/kod-qidiruv">{{ L("TN VED qidiruv","Поиск ТН ВЭД") }}</a><a href="/qollanma">{{ L("Grafalar qo'llanmasi","Руководство по графам") }}</a><a href="/aniqlik">{{ L("Aniqlik","Точность") }}</a><a href="/oferta">{{ L("Oferta","Оферта") }}</a><a href="/maxfiylik">{{ L("Maxfiylik","Конфиденциальность") }}</a></span>
+  </div>
+</footer>
+<script>(function(){var l=document.documentElement.lang==='ru'?'ru':'uz';document.querySelectorAll('.lang button').forEach(function(b){b.classList.toggle('on',b.dataset.lang===l)});})();</script>
+{% block js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,59 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<h1 data-i18n="comp.title">Kompaniyalar</h1><script>
+(function () {
+  var i = document.getElementById('sq_inn'), n = document.getElementById('sq_name'), info = document.getElementById('sq_info'), t;
+  if (!i) return;
+  i.addEventListener('input', function () {
+    clearTimeout(t); var v = i.value.replace(/\D/g, ''); if (v.length !== 9) { info.textContent = ''; return; }
+    info.textContent = '…';
+    t = setTimeout(function () {
+      fetch('/api/soliq/company?inn=' + v).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.found) { info.textContent = d.error ? '✕ ' + window.bi(d.error) : ''; return; }
+        if (!n.value) n.value = d.name || d.short || '';
+        info.innerHTML = '✓ ' + (document.documentElement.lang === 'ru' ? 'Налоговая' : 'Soliq') + ': <b>' + (d.name || '').replace(/</g, '&lt;') + '</b>' + (d.address ? ' · ' + d.address.replace(/</g, '&lt;') : '') +
+          ((document.documentElement.lang === 'ru' ? (d.status_ru || d.status) : d.status) ? ' · ' + ((document.documentElement.lang === 'ru' ? (d.status_ru || d.status) : d.status) + '').replace(/</g, '&lt;') : '');
+      });
+    }, 300);
+  });
+})();
+</script>
+{% endblock %}
+{% block body %}
+<div class="row">
+<section class="card" style="padding:0">
+  <div class="scroll"><table>
+  <thead><tr><th data-i18n="comp.name">Nomi</th><th data-i18n="comp.inn">INN</th><th>{{ L("Rekvizitlar","Реквизиты") }}</th><th data-i18n="comp.decls">deklaratsiya</th></tr></thead>
+  <tbody>{% for c in comps %}<tr><td><a href="/company/{{ c.id }}"><b>{{ c.name }}</b></a></td><td>{{ c.inn or '—' }}</td>
+  <td>{% if not c.miss %}<span class="pill p-ok">{{ L("to'liq","заполнены") }}</span>{% else %}<a class="pill p-warn" style="text-decoration:none" href="/company/{{ c.id }}#req" title="{{ c.miss|join(', ') }}">{{ L("to'ldirish kerak","нужно заполнить") }} ({{ c.miss|length }})</a>{% endif %}</td><td>{{ c.n }}</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
+<div style="display:flex;flex-direction:column;gap:16px">
+<form class="card" method="post" action="/companies/new" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:12px">
+  <h2 data-i18n="comp.new">Yangi kompaniya</h2>
+  <label class="f"><span data-i18n="comp.inn">INN</span><input name="inn" id="sq_inn" inputmode="numeric"></label>
+  <div class="k" id="sq_info"></div>
+  <label class="f"><span data-i18n="comp.name">Nomi</span><input name="name" id="sq_name" required></label>
+  <div class="k">{{ L("STIR yozilsa nomi Soliq bazasidan o'zi to'ladi. Yaratgandan keyin kompaniya sahifasida rekvizitlarni (8, 9, 28, 30, 50-grafalar) to'ldiring — deklaratsiya shu rekvizitlar, 2773-son yo'riqnoma va Bojxona kodeksi asosida tuziladi.","По ИНН название подставится из базы налоговой. После создания заполните реквизиты на странице компании (графы 8, 9, 28, 30, 50) — декларация составляется по этим реквизитам, Инструкции № 2773 и Таможенному кодексу.") }}</div>
+  <button class="btn pri" data-i18n="comp.create">Yaratish</button>
+</form>
+</div>
+</div>
+<script>
+(function () {
+  var i = document.getElementById('sq_inn'), n = document.getElementById('sq_name'), info = document.getElementById('sq_info'), t;
+  if (!i) return;
+  i.addEventListener('input', function () {
+    clearTimeout(t); var v = i.value.replace(/\D/g, ''); if (v.length !== 9) { info.textContent = ''; return; }
+    info.textContent = '…';
+    t = setTimeout(function () {
+      fetch('/api/soliq/company?inn=' + v).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.found) { info.textContent = d.error ? '✕ ' + window.bi(d.error) : ''; return; }
+        if (!n.value) n.value = d.name || d.short || '';
+        info.innerHTML = '✓ ' + (document.documentElement.lang === 'ru' ? 'Налоговая' : 'Soliq') + ': <b>' + (d.name || '').replace(/</g, '&lt;') + '</b>' + (d.address ? ' · ' + d.address.replace(/</g, '&lt;') : '') +
+          ((document.documentElement.lang === 'ru' ? (d.status_ru || d.status) : d.status) ? ' · ' + ((document.documentElement.lang === 'ru' ? (d.status_ru || d.status) : d.status) + '').replace(/</g, '&lt;') : '');
+      });
+    }, 300);
+  });
+})();
+</script>
+{% endblock %}

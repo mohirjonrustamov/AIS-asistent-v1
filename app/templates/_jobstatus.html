@@ -1,0 +1,15 @@
+{% macro status(s) %}<span class="pill {{ {'tayyor':'p-ok','tekshirish':'p-info','xato':'p-err','jarayonda':'p-warn'}.get(s,'p-grey') }}" data-i18n="st.{{ s }}">{{ {'tayyor':'Tayyor','tekshirish':'Tekshirishda','xato':'Xato','jarayonda':'Jarayonda'}.get(s,s) }}</span>{% endmacro %}
+{% macro ais(s) %}{% if s == 'qabul' %}<span class="pill p-ok" data-i18n="ais.qabul">Qabul qilindi</span>{% elif s == 'qaytdi' %}<span class="pill p-err" data-i18n="ais.qaytdi">Qaytdi</span>{% else %}<span class="k">—</span>{% endif %}{% endmacro %}
+
+{% macro tr(x) %}{% if x is mapping %}<span class="t-uz">{{ x.uz or x.ru }}</span><span class="t-ru">{{ x.ru or x.uz }}</span>{% else %}{{ x }}{% endif %}{% endmacro %}
+{% macro L(uz, ru) %}<span class="t-uz">{{ uz }}</span><span class="t-ru">{{ ru }}</span>{% endmacro %}
+{% macro tst(s) %}{{ L(s, {'yangi':'новое','jarayonda':'в работе','javob berildi':'есть ответ','yopilgan':'закрыто','':'все'}.get(s, s)) }}{% endmacro %}
+{% macro act(a) %}{{ L(a, {"ruxsat berdi (24 soat)":"дал доступ (24 часа)","ruxsatni bekor qildi":"отозвал доступ","hujjatlarni ko'rdi":"просмотрел документы",
+ "faylni ochdi":"открыл файл","bilimlar bazasini yangiladi":"обновил базу знаний","reestrni eksport qildi":"экспортировал реестр",
+ "kirdi":"вошёл","kirish xato":"неудачный вход","foydalanuvchi yaratdi":"создал пользователя","foydalanuvchini o'zgartirdi":"изменил пользователя",
+ "sozlamalarni o'zgartirdi":"изменил настройки","zaxira nusxa":"резервная копия",
+ "kirdi (2FA)":"вошёл (2FA)","2FA kod xato":"неверный код 2FA","2FA yoqdi":"включил 2FA","2FA o'chirdi":"отключил 2FA","2FA ni bekor qildi":"сбросил 2FA",
+ "parolni o'zgartirdi":"сменил пароль","obuna so'radi":"запросил подписку","to'lovni tasdiqladi":"подтвердил оплату","to'lovni rad etdi":"отклонил оплату",
+ "to'lov chekini ko'rdi":"просмотрел чек","obuna tugadi":"подписка истекла","obuna muddatini o'zgartirdi":"изменил срок подписки",
+ "tariflarni o'zgartirdi":"изменил тарифы","ro'yxatdan o'tdi":"зарегистрировался","profilni o'zgartirdi":"изменил профиль","parolni tikladi":"восстановил пароль",
+ "telefonni tasdiqladi":"подтвердил телефон","kod yuborilmadi":"код не отправлен","Telegram Gateway sozladi":"настроил Telegram Gateway","Gateway sinov kodi":"тестовый код Gateway","Telegram sozladi":"настроил Telegram","Telegram'ga zaxira yubordi":"отправил копию в Telegram"}.get(a, a)) }}{% endmacro %}

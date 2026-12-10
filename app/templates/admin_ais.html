@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin</div><h1>{{ L("AIS Deklarant bazasi","База АИС Декларант") }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="display:flex;flex-direction:column;gap:12px;max-width:820px">
+  <div class="k">{{ L("Sayt AIS Deklarant (GOLD SOFT) bazasini faqat o'qiydi: nusxasini data\\ais papkasiga oladi va undan postlar, banklar, omborlar, rejim qoidalari va siz tergan deklaratsiyalardagi kompaniya rekvizitlarini ishlatadi. Ma'lumotlar kompyuteringizdan chiqmaydi va faqat admin'ga ko'rinadi.","Сайт только читает базу АИС Декларант (GOLD SOFT): копирует её в папку data\\ais и использует посты, банки, склады, правила режимов и реквизиты компаний из ваших деклараций. Данные не покидают компьютер и видны только администратору.") }}</div>
+  <table><tbody>
+    <tr><td class="k">{{ L("Papka","Папка") }}</td><td class="mono">{{ st.src }} {% if st.src_ok %}<span class="pill p-ok">✓</span>{% else %}<span class="pill p-warn">{{ L("topilmadi","не найдена") }}</span>{% endif %}</td></tr>
+    <tr><td class="k">info.gs</td><td>{{ st['info.gs'] or '—' }}</td></tr>
+    <tr><td class="k">data.gs</td><td>{{ st['data.gs'] or '—' }}</td></tr>
+    {% if st.counts %}<tr><td class="k">{{ L("Yuklangan","Загружено") }}</td><td>
+      {{ L("postlar","посты") }} {{ st.counts.posts }} · {{ L("banklar","банки") }} {{ st.counts.banks }} · {{ L("omborlar/ko'rik joylari","склады/места досмотра") }} {{ st.counts.warehouses }} ·
+      {{ L("rejimlar","режимы") }} {{ st.counts.modes }} · {{ L("44-grafa kodlari","коды графы 44") }} {{ st.counts.docs44 }} · {{ L("kompaniyalar","компании") }} {{ st.counts.companies }}</td></tr>{% endif %}
+  </tbody></table>
+  <form method="post" action="/admin/ais/refresh" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end">
+    <label class="f" style="flex:1 1 360px"><span>{{ L("AIS Deklarant papkasi (list)","Папка АИС Декларант (list)") }}</span><input name="src" value="{{ st.src }}" class="mono"></label>
+    <button class="btn pri">{{ L("Bazani yangilash","Обновить базу") }}</button>
+    <a class="btn" href="/admin/ais/selftest">{{ L("Platformani tekshirish","Проверить платформу") }}</a>
+  </form>
+  <div class="k">{{ L("AIS Deklarant yangilanganda (yangi postlar, banklar, kurslar) yoki yangi deklaratsiyalar tergandan keyin shu tugmani bosing.","Нажимайте после обновления АИС Декларант (новые посты, банки, курсы) или после новых деклараций.") }}</div>
+</section>
+{% if comps %}
+<section class="card" style="padding:0">
+  <div style="padding:16px 18px 0"><h2>{{ L("Bazadagi kompaniyalar","Компании в базе") }} ({{ comps|length }})</h2></div>
+  <div class="scroll"><table>
+  <thead><tr><th>{{ L("Nomi","Название") }}</th><th>{{ L("STIR","ИНН") }}</th><th>{{ L("Rejimlar","Режимы") }}</th><th>{{ L("Oxirgi","Последняя") }}</th><th></th></tr></thead>
+  <tbody>{% for c in comps %}<tr>
+    <td><b>{{ c.name }}</b></td><td class="mono">{{ c.inn }}</td>
+    <td>{% for k, n in c.regs.items() %}<span class="pill p-info">{{ k }} · {{ n }}</span> {% endfor %}</td>
+    <td class="k">{{ c.last.split('-')|reverse|join('.') if c.last else '' }}</td>
+    <td><form method="post" action="/companies/ais"><input type="hidden" name="inn" value="{{ c.inn }}">
+      <button class="btn sm {{ '' if c.added else 'pri' }}">{{ L("Yangilash","Обновить") if c.added else L("Qo'shish","Добавить") }}</button></form></td>
+  </tr>{% endfor %}</tbody></table></div>
+</section>
+{% endif %}
+{% endblock %}

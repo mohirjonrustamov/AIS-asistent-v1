@@ -1,0 +1,45 @@
+AIS asistent — saytni internetga ochish (Cloudflare Tunnel)
+=========================================================
+
+Nima beradi: sayt https://vedasistent.uz manzilida ochiladi, ulanish shifrlangan (HTTPS),
+kompyuteringiz IP manzili ko'rinmaydi, routerda port ochish shart emas. Cloudflare bepul.
+
+KERAK BO'LADI
+  1. Domen: vedasistent.uz — OLINGAN (13.11.2026, keyingi to'lov 13.11.2027, 27 000 so'm).
+  2. Cloudflare akkaunti (bepul): https://dash.cloudflare.com/sign-up
+
+1-QADAM. Domenni Cloudflare'ga qo'shish
+  - Cloudflare → "Add a domain" → vedasistent.uz → Free tarif.
+  - Cloudflare 2 ta "nameserver" beradi (masalan ada.ns.cloudflare.com).
+  - Registrator kabinetida domenning NS yozuvlarini shu ikkitasiga almashtiring.
+  - 1–24 soatda domen "Active" bo'ladi.
+
+2-QADAM. cloudflared dasturini olish
+  - https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
+    dan "Windows 64-bit" faylini yuklab oling.
+  - Faylni cloudflared.exe deb nomlab, shu papkaga qo'ying:
+    C:\AIS-asistent\AIS-asistent-v1\tunnel\cloudflared.exe
+
+3-QADAM. Tunnel yaratish (bir marta). Shu papkada cmd oching va yozing:
+    cloudflared.exe tunnel login
+       (brauzer ochiladi → vedasistent.uz ni tanlang → Authorize)
+    cloudflared.exe tunnel create ais-asistent
+    cloudflared.exe tunnel route dns ais-asistent vedasistent.uz
+
+4-QADAM. Sozlama fayli
+  - C:\Users\<SIZ>\.cloudflared\ papkasida config.yml yarating (namuna: config_namuna.yml).
+  - <TUNNEL-ID> o'rniga 3-qadamda chiqqan ID ni yozing (o'sha papkada <ID>.json fayli bor).
+
+5-QADAM. Ishga tushirish
+  - Oddiy start.bat o'rniga start_internet.bat ni ishga tushiring.
+  - Ikki oyna ochiladi: sayt va tunnel. Ikkalasi ham ochiq turishi kerak.
+  - Tekshiring: https://vedasistent.uz
+
+MUHIM
+  - Internet rejimida sayt faqat https://vedasistent.uz orqali ishlaydi
+    (http://localhost:8000 da kirish saqlanmaydi — bu xavfsizlik uchun).
+  - Ochishdan oldin: Admin → Xavfsizlik → 2FA ni yoqing.
+  - Kompyuter uxlab qolmasin: Windows Sozlamalar → Tizim → Quvvat → "Uyqu: hech qachon".
+  - Windows yangilanib qayta yonsa, start_internet.bat ni avtomatik ishga tushirish uchun
+    uning yorlig'ini shell:startup papkasiga qo'ying (Win+R → shell:startup).
+  - Qo'shimcha himoya (ixtiyoriy): Cloudflare → Security → WAF → "Bot Fight Mode" yoqing.

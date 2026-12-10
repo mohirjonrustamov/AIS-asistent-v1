@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin</div><h1 data-i18n="nav.billing">To'lovlar va tariflar</h1>{% endblock %}
+{% block body %}
+{% set pi = pi or {} %}{% set ops = ops or {} %}{% set op_keys = op_keys or [] %}
+{% set ns = namespace(n=0, c=0.0) %}{% for k, v in per.items() %}{% set ns.n = ns.n + v.n %}{% set ns.c = ns.c + v.avg * v.n %}{% endfor %}
+{% set avg = (ns.c / ns.n) if ns.n and ns.c > 0 else 0.05 %}{% set worst = [avg * 2, max_job or 0, 0.08]|max %}
+<section class="grid">
+  <div class="card"><div class="k">{{ L("Bu oy tushum (tasdiqlangan)","Выручка за месяц (подтв.)") }}</div><div class="v">{{ '{:,}'.format(rev_m).replace(',', ' ') }}</div><div class="k">UZS</div></div>
+  <div class="card"><div class="k">{{ L("Bu oy API xarajati","Расход API за месяц") }}</div><div class="v">$ {{ '%.2f'|format(api_m) }}</div><div class="k">≈ {{ '{:,}'.format((api_m * rate)|round|int).replace(',', ' ') }} UZS</div></div>
+  <div class="card"><div class="k">{{ L("1 amalning o'rtacha narxi (haqiqiy)","Средняя цена 1 операции (факт)") }}</div><div class="v">$ {{ '%.3f'|format(avg) }}</div><div class="k">≈ {{ (avg * rate)|round|int }} UZS · {{ L("kurs","курс") }} {{ rate }}</div></div>
+  <div class="card"><div class="k">{{ L("Obunachilar","Подписчики") }}</div><div class="v">{{ subs.values()|sum }}</div><div class="k">{% for k, v in subs.items() %}{{ k }}: {{ v }} {% endfor %}</div></div>
+</section>
+<section class="card" style="padding:0"><h2 style="padding:16px 16px 0">{{ L("Modul bo'yicha haqiqiy xarajat (barcha vaqt)","Фактический расход по модулям (за всё время)") }}</h2><div class="scroll"><table>
+<thead><tr><th>{{ L("Modul","Модуль") }}</th><th>{{ L("Ishlar","Работ") }}</th><th>{{ L("O'rtacha $","Средн. $") }}</th><th>≈ UZS</th></tr></thead>
+<tbody>{% for k, v in per.items() %}<tr><td data-i18n="nav.{{ k }}">{{ {'decl':'Deklaratsiya XML','check':'Tekshiruv','tnved':'TN VED kodi','tranzit':'Tranzit Excel'}.get(k, k) }}</td><td>{{ v.n }}</td><td>{{ '%.3f'|format(v.avg) }}</td><td>{{ (v.avg * rate)|round|int }}</td></tr>{% else %}<tr><td colspan="4" class="k">—</td></tr>{% endfor %}</tbody></table></div></section>
+
+<form class="card" method="post" action="/admin/billing/packs" id="packs" style="display:flex;flex-direction:column;gap:10px">
+  <h2>{{ L("Amal paketlari (limitdan tashqari, muddatsiz)","Пакеты действий (сверх лимита, бессрочно)") }}</h2>
+  <div class="k">{{ L("Mijoz «Tarif va obuna» sahifasida sotib oladi; to'lov tasdiqlangach amallar qo'shiladi. Taklif dasturi ham shu hisobga +5 qo'shadi.","Клиент покупает на странице «Тариф и подписка»; после подтверждения оплаты действия начисляются. Реферальная программа тоже начисляет +5 сюда.") }}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">{% set pk = packs()|list %}{% for i in range(1, 5) %}{% set k = pk[i-1] if pk|length >= i else '' %}
+    <div style="display:flex;gap:6px;align-items:flex-end"><label class="f">{{ L("Amal","Действий") }}<input name="n{{ i }}" value="{{ k }}" size="5"></label><label class="f">UZS<input name="p{{ i }}" value="{{ packs()[k] if k else '' }}" size="9"></label></div>{% endfor %}</div>
+  <button class="btn pri" style="align-self:flex-start">{{ L("Saqlash","Сохранить") }}</button>
+</form>
+<form class="card" method="post" action="/admin/billing/plans" enctype="multipart/form-data" style="padding:0">
+  <h2 style="padding:16px 16px 0">{{ L("Tariflar va hisob-kitob","Тарифы и расчёт") }}</h2>
+  <div class="k" style="padding:0 16px">{{ L("«Odatiy» — limitning 60% ishlatilganda, o'rtacha narxda. «Eng yomon» — limit 100% va har bir amal eng qimmat bo'lgan (eng og'ir hujjatli) ish narxida. Foyda 30% dan kam bo'lsa — qizil.","«Обычно» — при использовании 60% лимита по средней цене. «Худший» — 100% лимита и каждая операция по цене самой дорогой (тяжёлой) работы. Прибыль ниже 30% — красным.") }} ($ {{ '%.3f'|format(worst) }} / {{ L("amal","операция") }})</div>
+  <div class="scroll"><table>
+  <thead><tr><th>{{ L("Tarif","Тариф") }}</th><th>{{ L("Narx UZS/oy","Цена UZS/мес") }}</th><th>{{ L("Amal/oy","Операций/мес") }}</th><th>{{ L("Amal/kun","В день") }}</th><th>{{ L("Kompaniya (0=cheksiz)","Компаний (0=без огр.)") }}</th><th>{{ L("API odatiy","API обычно") }}</th><th>{{ L("API eng yomon","API худший") }}</th><th>{{ L("Foyda odatiy","Прибыль обычно") }}</th><th>{{ L("Foyda eng yomon","Прибыль худший") }}</th></tr></thead>
+  <tbody>{% for p in order %}{% set c = cfg[p] %}{% set typ = (c.month * 0.6 * avg * rate)|round|int %}{% set wst = (c.month * worst * rate)|round|int %}<tr>
+    <td><b>{{ p }}</b>{% if p == 'Korporativ' %}<div class="k">{{ L("1 akkaunt uchun","за 1 аккаунт") }}</div>{% endif %}</td>
+    <td><input name="{{ p }}_price" value="{{ c.price }}" size="9"></td><td><input name="{{ p }}_month" value="{{ c.month }}" size="5"></td>
+    <td><input name="{{ p }}_day" value="{{ c.day }}" size="4"></td><td><input name="{{ p }}_companies" value="{{ c.companies }}" size="4"></td>
+    <td>{{ '{:,}'.format(typ).replace(',', ' ') }}</td><td class="{{ 'bad' if c.price and wst > c.price }}">{{ '{:,}'.format(wst).replace(',', ' ') }}</td>
+    <td class="{{ 'bad' if c.price and c.price - typ < c.price * 0.5 }}">{% if c.price %}{{ '{:,}'.format(c.price - typ).replace(',', ' ') }} ({{ ((c.price - typ) * 100 / c.price)|round|int }}%){% else %}<span class="k">{{ L("bepul — xarajat","бесплатно — расход") }} {{ '{:,}'.format(typ).replace(',', ' ') }}</span>{% endif %}</td>
+    <td class="{{ 'bad' if c.price and c.price - wst < c.price * 0.3 }}">{% if c.price %}{{ '{:,}'.format(c.price - wst).replace(',', ' ') }} ({{ ((c.price - wst) * 100 / c.price)|round|int }}%){% else %}<span class="k">− {{ '{:,}'.format(wst).replace(',', ' ') }}</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+  <div style="padding:16px;display:flex;flex-direction:column;gap:10px">
+    {% if disc %}<div class="k">{{ L("12 oylik to'lovga chegirma: ","Скидка при оплате за 12 месяцев: ") }}{{ disc }}%</div>{% endif %}
+    <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;gap:10px;flex:1;min-width:260px">
+        <label class="f">{{ L("Karta raqami (mijozga QR va nusxalash tugmasi bilan ko'rinadi)","Номер карты (клиент видит с QR и кнопкой копирования)") }}<input name="pay_card" value="{{ pi.card }}" placeholder="8600 0000 0000 0000" inputmode="numeric"></label>
+        <label class="f">{{ L("Karta egasi","Владелец карты") }}<input name="pay_holder" value="{{ pi.holder }}" placeholder="MOHIRJON Q."></label>
+        <label class="f">{{ L("Click / Payme «Pul qabul qilish» QR rasmi (ixtiyoriy — bo'lsa mijoz ilovada skanerlab to'laydi)","QR «Приём денег» из Click / Payme (необязательно — клиент оплатит, отсканировав в приложении)") }}<input type="file" name="pay_qr" accept=".png,.jpg,.jpeg,.webp"></label>
+        {% if pi.qr_img %}<label class="switch"><input type="checkbox" name="pay_qr_del" value="1"> {{ L("Yuklangan QR rasmni o'chirish","Удалить загруженный QR") }}</label>{% endif %}
+      </div>
+      {% if pi.digits %}<div style="text-align:center"><img src="{{ '/pay/qr-img' if pi.qr_img else '/pay/qr.svg' }}" alt="QR" style="width:150px;height:150px;border:1px solid #e5e7eb;border-radius:12px;background:#fff;object-fit:contain">
+        <div class="k">{{ L("mijozga shunday ko'rinadi","так увидит клиент") }}</div></div>{% endif %}
+    </div>
+    <label class="f">{{ L("Qo'shimcha rekvizitlar (bank hisob raqami, izoh…)","Доп. реквизиты (расчётный счёт, комментарий…)") }}<textarea name="pay_info" rows="3">{{ pay_info }}</textarea></label>
+    <details style="border:1px solid #e5e7eb;border-radius:10px;padding:10px 12px"{% if not ops.op_name %} open{% endif %}><summary style="cursor:pointer;font-weight:600">{{ L("Ijrochi rekvizitlari — ommaviy oferta va maxfiylik siyosatida ko'rinadi","Реквизиты исполнителя — видны в публичной оферте и политике конфиденциальности") }} (<a href="/oferta" target="_blank">/oferta</a>)</summary>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px">
+      {% for k, uz, ru in op_keys %}<label class="f">{{ L(uz, ru) }}<input name="{{ k }}" value="{{ ops[k] }}"></label>{% endfor %}</div></details>
+    <label class="switch"><input type="checkbox" name="show_prices" value="1" {{ 'checked' if show }}> {{ L("Narxlarni mijozlarga ko'rsatish (o'chiq bo'lsa ******** ko'rinadi)","Показывать цены клиентам (если выключено — ********)") }}</label>
+    <button class="btn pri" style="align-self:flex-start">{{ L("Saqlash","Сохранить") }}</button>
+  </div>
+</form>
+
+<section class="card" style="padding:0"><h2 style="padding:16px 16px 0">{{ L("To'lov so'rovlari","Заявки на оплату") }}</h2><div class="scroll"><table>
+<thead><tr><th>#</th><th>{{ L("Sana","Дата") }}</th><th>{{ L("Mijoz","Клиент") }}</th><th>{{ L("Tarif","Тариф") }}</th><th>UZS</th><th>{{ L("Usul / izoh","Способ / коммент.") }}</th><th>{{ L("Holat","Статус") }}</th><th></th></tr></thead>
+<tbody>{% for x in pays %}<tr>
+  <td>{{ x.id }}</td><td>{{ x.created[:16] }}</td><td><b>{{ x.login }}</b><div class="k">{{ x.name or '' }} · {{ x.cur_plan }}{% if x.plan_until %} → {{ x.plan_until }}{% endif %}</div></td>
+  <td>{{ x.plan }} × {{ x.months }}</td><td>{{ '{:,}'.format(x.amount).replace(',', ' ') }}</td>
+  <td>{{ x.method }}<div class="k">{{ x.note or '' }}</div>{% if x.file_path %}<a href="/admin/payment/{{ x.id }}/file" target="_blank" rel="noopener">{% if x.file_path.lower().endswith(('.jpg','.jpeg','.png','.webp')) %}<img src="/admin/payment/{{ x.id }}/file" alt="chek" style="display:block;max-width:90px;max-height:90px;border-radius:6px;border:1px solid #e5e7eb;margin-top:4px">{% else %}{{ L("chek","чек") }}{% endif %}</a>{% endif %}</td>
+  <td><span class="pill {{ {'kutilmoqda':'p-warn','tasdiqlandi':'p-ok','rad etildi':'p-err'}.get(x.status,'p-grey') }}">{{ L(x.status, {'kutilmoqda':'на проверке','tasdiqlandi':'подтверждено','rad etildi':'отклонено'}.get(x.status, x.status)) }}</span>{% if x.admin_note %}<div class="k">{{ x.admin_note }}</div>{% endif %}</td>
+  <td>{% if x.status == 'kutilmoqda' %}<form method="post" action="/admin/payment/{{ x.id }}" style="display:flex;gap:6px;flex-wrap:wrap"><input name="admin_note" placeholder="izoh" size="10" aria-label="izoh">
+    <button class="btn sm pri" name="action" value="ok">{{ L("Tasdiqlash","Подтвердить") }}</button><button class="btn sm" name="action" value="no">{{ L("Rad etish","Отклонить") }}</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="8" class="k">{{ L("Hozircha so'rov yo'q","Заявок пока нет") }}</td></tr>{% endfor %}</tbody></table></div></section>
+<div class="k">{{ L("Click/Payme orqali avtomatik to'lov uchun YaTT yoki MChJ nomidan merchant shartnoma kerak. Shartnoma tuzilgach, kalitlar shu bo'limga ulanadi; hozircha to'lov qo'lda tasdiqlanadi.","Для автоматической оплаты через Click/Payme нужен мерчант-договор на ИП или ООО. После договора ключи подключаются здесь; пока оплата подтверждается вручную.") }}</div>
+{% endblock %}

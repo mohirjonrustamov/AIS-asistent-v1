@@ -1,0 +1,21 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}
+{% block title %}Hujjat yuborish — AIS asistent{% endblock %}
+{% block meta %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body %}
+<div style="max-width:620px;margin:0 auto" class="rv">
+{% if not lk %}
+<section class="card"><h1 style="font-size:28px">{{ L("Havola faol emas","Ссылка не активна") }}</h1><p class="muted">{{ L("Deklarantingizdan yangi havola so'rang.","Попросите у декларанта новую ссылку.") }}</p></section>
+{% else %}
+<span class="kicker">{{ L("Hujjat yuborish","Отправка документов") }}</span>
+<h1 style="font-size:32px">{{ L("Deklarantingizga hujjat yuboring","Отправьте документы декларанту") }}</h1>
+<p class="lead">{{ L("Qabul qiluvchi: ","Получатель: ") }}<b style="color:var(--ink)">{{ lk.uname or '' }}{{ (' — ' ~ lk.org) if lk.org else '' }}</b>. {{ L("Invoys, CMR, packing list, tranzit deklaratsiyasi, kontrakt, sertifikatlar — PDF, rasm yoki Excel.","Инвойс, CMR, упаковочный лист, транзитная декларация, контракт, сертификаты — PDF, фото или Excel.") }}</p>
+{% if ok %}<div class="okbox" style="margin-bottom:14px">✓ {{ L(ok ~ " ta fayl yuborildi. Rahmat!","Отправлено файлов: " ~ ok ~ ". Спасибо!") }}</div>{% elif ok == 0 and request.query_params.get('ok') == '0' %}<div class="errbox" style="margin-bottom:14px">{{ L("Fayl qabul qilinmadi: turi yoki hajmi mos emas (30 MB gacha), yoki juda ko'p yuborildi.","Файл не принят: тип или размер не подходит (до 30 МБ), либо слишком много отправок.") }}</div>{% endif %}
+<form class="card stack" method="post" action="/yuklash/{{ token }}" enctype="multipart/form-data">
+  <label class="f">{{ L("Fayllar (20 tagacha)","Файлы (до 20)") }}<input type="file" name="files" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xlsm,.xls,.txt,.csv"></label>
+  <label class="f">{{ L("Izoh (masalan, yuk yoki mashina raqami)","Комментарий (например, номер груза или машины)") }}<input name="note" maxlength="60"></label>
+  <button class="btn pri">{{ L("Yuborish","Отправить") }}</button>
+  <div class="muted small">{{ L("Fayllar faqat shu deklarantga ko'rinadi.","Файлы видны только этому декларанту.") }}</div>
+</form>
+{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub" data-i18n="pl.sub">Har bir deklarant uchun alohida obuna · oylik</div><h1 data-i18n="nav.plans">Tarif va obuna</h1>{% endblock %}
+{% block body %}
+{% set pi = pi or {} %}
+{% if not show %}<div class="warn" data-i18n="pl.note">Narx va limitlar taxminiy — API xarajati aniqlangach belgilanadi.</div>{% endif %}
+{% if u.plan_until and u.role != 'admin' %}<div class="flash ok">{{ L("Obuna amal qiladi: ","Подписка действует до: ") }}<b>{{ u.plan_until }}</b></div>{% endif %}
+{% if show and (pi.digits or pay_info) and u.role != 'admin' %}
+<section class="card" id="pay" style="display:flex;gap:22px;flex-wrap:wrap;align-items:center">
+  {% if pi.digits %}<div style="text-align:center">
+    <img src="{{ '/pay/qr-img' if pi.qr_img else '/pay/qr.svg' }}" alt="QR" style="width:170px;height:170px;border:1px solid #e5e7eb;border-radius:14px;background:#fff;object-fit:contain;padding:6px">
+    <div class="k" style="max-width:190px">{{ L("Click / Payme ilovasi yoki kamera bilan skanerlang","Отсканируйте в Click / Payme или камерой") if pi.qr_img else L("Kamera bilan skanerlang — karta raqami chiqadi","Отсканируйте камерой — появится номер карты") }}</div>
+  </div>{% endif %}
+  <div style="display:flex;flex-direction:column;gap:10px;flex:1;min-width:250px">
+    <h2 style="margin:0">{{ L("To'lov uchun karta","Карта для оплаты") }}</h2>
+    {% if pi.digits %}
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+      <span class="mono" id="cardno" style="font-size:24px;font-weight:700;letter-spacing:.06em">{{ pi.card }}</span>
+      <button type="button" class="btn sm" id="cpy" data-v="{{ pi.digits }}">{{ L("Nusxalash","Копировать") }}</button>
+    </div>
+    <div class="k">{% if pi.type %}{{ pi.type }} · {% endif %}{{ pi.holder }}</div>
+    {% endif %}
+    {% if pay_info %}<div style="white-space:pre-line">{{ pay_info }}</div>{% endif %}
+    <ol style="margin:4px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+      <li>{{ L("Kerakli tarif yoki paket summasini shu kartaga o'tkazing","Переведите сумму тарифа или пакета на эту карту") }}</li>
+      <li>{{ L("To'lov chekining skrinshotini oling","Сделайте скриншот чека") }}</li>
+      <li>{{ L("Pastdagi formada skrinshotni biriktiring (yoki Ctrl+V bilan qo'ying) va «To'ladim» ni bosing","В форме ниже приложите скриншот (или вставьте Ctrl+V) и нажмите «Оплатил»") }}</li>
+    </ol>
+    <div class="k">{{ L("Admin tasdiqlagach tarif yoki amallar darhol yoqiladi.","После подтверждения администратором тариф или действия включатся сразу.") }}</div>
+  </div>
+</section>
+{% endif %}
+<section class="grid" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+{% for p in [
+  ('Bepul','Бесплатный',("Platformani sinab ko'rish uchun","Чтобы попробовать платформу"),[("Bir martalik sinov: 5 ta amal","Разовая проба: 5 действий"),("1 ta kompaniya yacheykasi","1 карточка компании"),("Barcha modullar — cheklangan","Все модули — с ограничением"),("Yordam: qo'llanma","Помощь: руководство")]),
+  ('Standart','Стандарт',("Bitta deklarantning kundalik ishi uchun","Для ежедневной работы одного декларанта"),[("Oyiga o'rtacha hajm","Средний объём в месяц"),("Bir nechta kompaniya yacheykasi","Несколько карточек компаний"),("Barcha 4 modul","Все 4 модуля"),("Yordam markazi — oddiy navbat","Центр помощи — обычная очередь")]),
+  ('Pro','Pro',("Ko'p mijozli faol deklarant uchun","Для активного декларанта с многими клиентами"),[("Katta oylik limit","Большой месячный лимит"),("Cheksiz kompaniya yacheykalari","Без ограничения карточек компаний"),("Kontrakt qoldig'i va muddat ogohlantirishlari","Остаток по контракту и сроки"),("Yordam — ustuvor navbat","Помощь — приоритетная очередь")]),
+  ('Korporativ','Корпоративный',("Broker firmalar uchun, kelishuv bo'yicha","Для брокерских фирм, по договорённости"),[("Bir nechta deklarant akkaunti","Несколько аккаунтов декларантов"),("Umumiy kompaniyalar bazasi","Общая база компаний"),("Rahbar uchun hisobotlar","Отчёты для руководителя"),("Shaxsiy menejer","Персональный менеджер")])] %}
+<div class="card" style="display:flex;flex-direction:column;gap:12px;{{ 'border:2px solid var(--acc)' if u.plan == p[0] }}">
+  <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:17px">{{ L(p[0], p[1]) }}</b>{% if u.plan == p[0] %}<span class="pill p-info" data-i18n="pl.cur">Hozirgi tarif</span>{% endif %}</div>
+  {% set c = cfg[p[0]] %}
+  <div>{% if show %}<span style="font-size:24px;font-weight:700">{{ '{:,}'.format(c.price).replace(',', ' ') if c.price else '0' }}</span>{% else %}<span style="font-size:24px;font-weight:700;letter-spacing:.04em">********</span>{% endif %} <span class="k">{{ L("UZS / oy" ~ (" · 1 akkaunt" if p[0] == 'Korporativ' else ""), "UZS / мес" ~ (" · 1 аккаунт" if p[0] == 'Korporativ' else "")) }}</span></div>
+  {% if show and p[0] == 'Bepul' %}<div class="k">{{ L("Jami " ~ c.month ~ " ta amal (bir martalik) · 1 amal = deklaratsiya, tekshiruv, TN VED yoki tranzit", "Всего " ~ c.month ~ " действий (разово) · 1 действие = декларация, проверка, ТН ВЭД или транзит") }}</div>
+  {% elif show %}<div class="k">{{ L(c.month ~ " ta amal/oy · " ~ c.day ~ "/kun · " ~ ((c.companies ~ " kompaniya") if c.companies else "kompaniya cheklanmagan"), c.month ~ " операций/мес · " ~ c.day ~ "/день · " ~ ((c.companies ~ " компаний") if c.companies else "компании без ограничений")) }}</div>{% endif %}
+  <div class="k">{{ L(p[2][0], p[2][1]) }}</div>
+  <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px">{% for f in p[3] %}<li>{{ L(f[0], f[1]) }}</li>{% endfor %}</ul>
+  {% if show and p[0] in ('Standart','Pro') and u.role != 'admin' %}
+  <form method="post" action="/plans/request" enctype="multipart/form-data" style="margin-top:auto;display:flex;flex-direction:column;gap:8px">
+    <input type="hidden" name="plan" value="{{ p[0] }}">
+    <select name="months">{% for m in (1,3,6,12) %}{% set _am = '{:,}'.format(amounts[p[0]][m]).replace(',', ' ') ~ ' UZS' ~ ((' (−' ~ disc ~ '%)') if m == 12 and disc else '') %}<option value="{{ m }}" data-ru="{{ m }} мес. — {{ _am }}">{{ m }} oy — {{ _am }}</option>{% endfor %}</select>
+    <select name="method"><option value="Karta" data-i18n="pm.card">Karta (Uzcard/Humo)</option><option value="Click">Click</option><option value="Payme">Payme</option><option value="Bank" data-i18n="pm.bank">Bank o'tkazmasi (shartnoma)</option></select>
+    <input name="note" placeholder="{{ 'Chek raqami / izoh' }}" data-i18n-ph="pl.noteph">
+    <label class="f chk">{{ L("Chek skrinshoti","Скриншот чека") }}<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp" aria-label="chek"></label>
+    <button class="btn pri">{{ L("To'ladim — tasdiqlashga yuborish","Оплатил — отправить на подтверждение") }}</button>
+  </form>
+  {% else %}
+  <a class="btn" style="margin-top:auto;text-align:center" href="/help" data-i18n="pl.contact">Bog'lanish</a>
+  {% endif %}
+</div>{% endfor %}
+</section>
+<section class="card" id="packs" style="display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h2 style="margin:0">{{ L("Amal paketlari","Пакеты действий") }}</h2>
+    <span class="k">{{ L("Sizda qo'shimcha amal: ","У вас дополнительных действий: ") }}<b>{{ u.credits or 0 }}</b></span></div>
+  <div class="k">{{ L("Limit tugaganda ishlatiladi, muddati tugamaydi. 1 amal = deklaratsiya, tekshiruv, TN VED yoki tranzit.","Используются, когда закончился лимит; не сгорают. 1 действие = декларация, проверка, ТН ВЭД или транзит.") }}</div>
+  {% if show and u.role != 'admin' %}
+  <form method="post" action="/plans/pack" enctype="multipart/form-data" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+    <label class="f">{{ L("Paket","Пакет") }}<select name="pack">{% for k, v in packs().items() %}<option value="{{ k }}" data-ru="{{ k }} действий — {{ '{:,}'.format(v).replace(',', ' ') }} UZS">{{ k }} amal — {{ '{:,}'.format(v).replace(',', ' ') }} UZS</option>{% endfor %}</select></label>
+    <label class="f">{{ L("Usul","Способ") }}<select name="method"><option value="Karta" data-i18n="pm.card">Karta (Uzcard/Humo)</option><option value="Click">Click</option><option value="Payme">Payme</option><option value="Bank" data-i18n="pm.bank">Bank o'tkazmasi (shartnoma)</option></select></label>
+    <label class="f">{{ L("Chek raqami / izoh","Номер чека / комментарий") }}<input name="note"></label>
+    <label class="f chk">{{ L("Chek skrinshoti","Скриншот чека") }}<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp"></label>
+    <button class="btn pri">{{ L("To'ladim — tasdiqlashga yuborish","Оплатил — отправить на подтверждение") }}</button>
+  </form>
+  {% elif not show %}<div class="k">{{ L("Narxlar tez orada e'lon qilinadi — hozircha «Bog'lanish» orqali so'rang.","Цены скоро будут объявлены — пока спросите через «Связаться».") }}</div>{% endif %}
+</section>
+{% if pays %}<section class="card" style="padding:0"><h2 style="padding:16px 16px 0">{{ L("Mening to'lovlarim","Мои оплаты") }}</h2><div class="scroll"><table>
+<thead><tr><th>#</th><th>{{ L("Sana","Дата") }}</th><th>{{ L("Tarif","Тариф") }}</th><th>{{ L("Muddat","Срок") }}</th><th>UZS</th><th>{{ L("Holat","Статус") }}</th></tr></thead>
+<tbody>{% for x in pays %}<tr><td>{{ x.id }}</td><td>{{ x.created[:16] }}</td><td>{{ x.plan }}</td><td>{% if x.plan == 'Paket' %}{{ x.months }} {{ L("amal","действий") }}{% else %}{{ x.months }} {{ L("oy","мес.") }}{% endif %}</td><td>{{ '{:,}'.format(x.amount).replace(',', ' ') }}</td>
+<td><span class="pill {{ {'kutilmoqda':'p-warn','tasdiqlandi':'p-ok','rad etildi':'p-err'}.get(x.status,'p-grey') }}">{{ L(x.status, {'kutilmoqda':'на проверке','tasdiqlandi':'подтверждено','rad etildi':'отклонено'}.get(x.status, x.status)) }}</span>{% if x.admin_note %}<div class="k">{{ x.admin_note }}</div>{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+<section class="card">{% if usage.trial %}<div class="k"><span class="t-uz">Bepul sinov amallari</span><span class="t-ru">Бесплатные пробные действия</span></div>{% else %}<div class="k" data-i18n="plan.left">Bu oy ishlatilgan</div>{% endif %}<div class="v">{{ usage.month }}{% if u.role != 'admin' %} / {{ u.monthly_limit }}{% endif %}</div></section>
+<script>
+(function () {
+  var b = document.getElementById('cpy');
+  if (b) b.addEventListener('click', function () {
+    var v = b.dataset.v, done = function () { var t = b.textContent; b.textContent = '✓'; setTimeout(function () { b.textContent = t; }, 1500); };
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(done, function () {}); else {
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('cardno'));
+      var s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand('copy'); done(); }
+  });
+  // Skrinshotni Ctrl+V bilan qo'yish: oxirgi bosilgan (yoki birinchi) chek maydoniga tushadi
+  var inputs = Array.prototype.slice.call(document.querySelectorAll('.chk input[type=file]')), last = inputs[0];
+  inputs.forEach(function (i) { i.closest('form').addEventListener('focusin', function () { last = i; });
+    i.closest('form').addEventListener('click', function () { last = i; }); });
+  document.addEventListener('paste', function (e) {
+    if (!last || !e.clipboardData) return;
+    var f = Array.prototype.find.call(e.clipboardData.files || [], function (x) { return /^image\//.test(x.type); });
+    if (!f) return;
+    var dt = new DataTransfer(); dt.items.add(new File([f], 'chek-' + Date.now() + '.png', {type: f.type}));
+    last.files = dt.files; e.preventDefault();
+    var l = last.closest('label'); l.style.outline = '2px solid #16a34a'; l.style.borderRadius = '8px';
+    var n = l.querySelector('.pasted') || l.appendChild(document.createElement('span')); n.className = 'pasted k';
+    n.textContent = document.documentElement.lang === 'ru' ? ' ✓ скриншот вставлен' : " ✓ skrinshot qo'yildi";
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% set D = {'IM':'ИМ','EK':'ЭК','TR':'ТР','ND':'НД'} %}
+{% block head %}<div class="sub"><a href="/decl/new">{{ L("← Rejimlar","← Режимы") }}</a> · <span data-i18n="nav.decl">Deklaratsiya XML</span></div>
+<h1><span class="mono" style="font-size:22px">{{ D[r.dir] }} {{ r.code }}{% if r.key.endswith('PND') %} ПНД{% endif %}</span> — {{ L(r.uz, r.ru) }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="display:flex;flex-direction:column;gap:8px">
+  <div class="k">{{ L("Asos: 2773-son yo'riqnoma, " ~ r.bob ~ "-bob, " ~ r.bands ~ "-bandlar.", "Основание: Инструкция № 2773, гл. " ~ r.bob ~ ", п. " ~ r.bands ~ ".") }}
+</div>
+  {% if kmod %}<div class="k">{{ L("Bojxona kodeksi:","Таможенный кодекс:") }} {% for n in kmod %}<a href="/qonun?m={{ n }}" target="_blank">{{ n }}</a>{{ ', ' if not loop.last }}{% endfor %} {{ L("-moddalar","статьи") }} · <a href="/qonun?src=2773&b={{ r.bob }}" target="_blank">{{ L("2773: " ~ r.bob ~ "-bob","2773: гл. " ~ r.bob) }}</a></div>{% endif %}
+  <details><summary class="k" style="cursor:pointer">{{ L("Deklarant to'ldiradigan grafalar","Графы, заполняемые декларантом") }}</summary><div class="mono" style="margin-top:6px">{{ r.grafas }}</div></details>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button type="button" class="btn sm" id="cpy">{{ L("📋 Hujjatlar ro'yxatini nusxalash (mijozga yuborish uchun)","📋 Скопировать перечень документов (для клиента)") }}</button>
+    <span class="k" id="cpyok" style="display:none;align-self:center">{{ L("Nusxalandi","Скопировано") }} ✓</span>
+  </div>
+  <textarea id="cl_uz" hidden>{{ checklist_uz }}</textarea><textarea id="cl_ru" hidden>{{ checklist_ru }}</textarea>
+</section>
+
+<form class="card" method="post" action="/decl/new" enctype="multipart/form-data" data-wait style="display:flex;flex-direction:column;gap:14px">
+  <input type="hidden" name="regime" value="{{ r.key }}">
+  {% set ready = comps|selectattr('miss', 'equalto', [])|list %}
+  {% set first = sel if sel else ((ready[0].id|string) if ready else (comps[0].id|string if comps else '')) %}
+  {% if comps %}
+  <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap">
+  <label class="f" style="flex:1 1 320px"><span data-i18n="decl.company">Kompaniya</span><select name="company_id" id="csel" required>
+    {% for c in comps %}<option value="{{ c.id }}" {{ 'selected' if c.id|string == first }}{% if c.miss %} data-ru="{{ c.name }}  ·  реквизиты не заполнены"{% endif %}>{{ c.name }}{{ '' if not c.miss else "  ·  rekvizitlar to'liq emas" }}</option>{% endfor %}
+  </select></label>
+  <a class="btn" href="/companies">{{ L("＋ Yangi kompaniya","＋ Новая компания") }}</a>
+  </div>
+  <div id="missbox" class="warn" style="display:none"></div>
+  {% else %}
+  <div class="warn">{{ L("Avval kompaniya yarating va rekvizitlarini to'ldiring — keyin shu kompaniya uchun deklaratsiya qilinadi.","Сначала создайте компанию и заполните её реквизиты — затем оформляйте декларацию для неё.") }} <a href="/companies">{{ L("Kompaniyalar →","Компании →") }}</a></div>
+  {% endif %}
+
+  {% set pnd = r.key == 'IM40PND' %}
+  <div class="grid">
+    <label class="f"><span data-i18n="decl.number">YBD raqami</span><input name="number" required placeholder="000166" value="{{ fv.number or '' }}" maxlength="6" inputmode="numeric" pattern="\d{1,6}" title="6 xonali raqam / 6 цифр"></label>
+  {% if pnd %}
+  </div>
+  <div class="ok">{{ L("ПНД: blanka va ro'yxat raqami, sana, kurs, 8/9/30/31/40/44/47-grafalar — yuklangan НД dan so'zma-so'z olinadi (yo'riqnoma 883–884-bandlar). Kurs — НД sanasidagi AIS kursi. Faqat НД va yangi kelgan sertifikatni (417/418) yuklang.","ПНД: номер бланка и регистрационный номер, дата, курс, графы 8/9/30/31/40/44/47 — берутся дословно из загруженной НД (п. 883–884 Инструкции). Курс — курс АИС на дату НД. Загрузите только НД и поступивший сертификат (417/418).") }}</div>
+  <div hidden>
+  {% endif %}
+    <label class="f"><span data-i18n="decl.date">Sana</span><input type="date" name="ddate" value="{{ fv.ddate or today }}" {{ '' if pnd else 'required' }}></label>
+    <label class="f"><span data-i18n="decl.usd">Kurs USD (AIS)</span><input name="rate_usd" {{ '' if pnd else 'required' }} placeholder="11 973,48" value="{{ fv.rate_usd or '' }}"></label>
+    <label class="f"><span data-i18n="decl.eur">Kurs EUR (AIS)</span><input name="rate_eur" placeholder="13 436,64" value="{{ fv.rate_eur or '' }}"></label>
+    <label class="f"><span data-i18n="decl.other">Boshqa valyuta kursi</span><input name="rate_other" value="{{ fv.rate_other or '' }}"></label>
+    <label class="f" style="grid-column:span 2">{{ L("C-grafa: kontrakt IDN (majburiy emas)","Графа C: IDN контракта (необязательно)") }}<input name="idn" value="{{ fv.idn or '' }}" placeholder="203556638 312916348 26 02 00001" class="mono"></label>
+  </div>
+  <div class="k">{{ L("IDN yozilmasa, yuklangan hujjatlardan (IDN skrinshoti, kontrakt) olinadi. 7-grafa posti tranzit deklaratsiyasidan olinadi; tekshirish sahifasida o'zgartirish mumkin.","Если IDN не указан — берётся из загруженных документов (скриншот IDN, контракт). Пост графы 7 берётся из транзитной декларации; его можно изменить на странице проверки.") }}</div>
+  <div class="k" id="cbu"></div>
+
+  {% if r.fields %}<div class="grid">
+    {% for f in r.fields %}<label class="f">{{ L(f.uz, f.ru) }}
+      {% if f.type == 'select' %}<select name="f_{{ f.key }}"><option value="">—</option>{% for v, ou, orr in f.options %}<option value="{{ v }}" {{ 'selected' if fv.get('f_' ~ f.key) == v }} data-ru="{{ v }} — {{ orr }}">{{ v }} — {{ ou }}</option>{% endfor %}</select>
+      {% else %}<input name="f_{{ f.key }}" type="{{ 'date' if f.type == 'date' else 'text' }}" value="{{ fv.get('f_' ~ f.key, '') }}">{% endif %}</label>{% endfor %}
+  </div>{% endif %}
+
+  <div class="drop" style="align-items:stretch;text-align:left">
+    <div style="display:flex;flex-wrap:wrap;gap:6px 20px">
+      <div style="flex:1 1 280px"><b>{{ L("Majburiy:","Обязательно:") }}</b>
+        <ul style="margin:4px 0 0;padding-left:18px">{% for d in r.docs if d.lvl == 'm' %}<li class="chk" data-ckind="{{ d.ckind or '' }}" data-codes="{{ d.code }}">{{ L(d.uz, d.ru) }} <span class="cd mono">{{ d.code }}</span> <span class="cellnote k" style="display:none;color:var(--ok)">✓ {{ L("yacheykada bor","есть в карточке") }}</span></li>{% endfor %}</ul></div>
+      <div style="flex:1 1 280px"><b>{{ L("Kerak bo'lsa:","При необходимости:") }}</b>
+        <ul style="margin:4px 0 0;padding-left:18px">{% for d in r.docs if d.lvl == 's' %}<li class="chk" data-ckind="{{ d.ckind or '' }}" data-codes="{{ d.code }}" title="{{ d.cond[0] }}">{{ L(d.uz, d.ru) }} <span class="k">— {{ L(d.cond[0], d.cond[1]) }}</span> <span class="cellnote k" style="display:none;color:var(--ok)">✓</span></li>{% endfor %}</ul></div>
+    </div>
+    <label class="f" style="margin-top:6px"><span><b>{{ L("Shu deklaratsiya uchun barcha hujjatlar (bir yo'la tanlang)","Все документы для этой декларации (выберите сразу)") }}</b></span>
+      <input type="file" name="files" multiple {{ '' if inbox else 'required' }} accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xlsm,.xls,.txt,.csv"></label>
+    <div class="k" id="fcount"></div>
+    {% if inbox %}<div style="margin-top:8px"><b>{{ L("Kiruvchi hujjatlardan (Telegram / mijoz havolasi):","Из входящих документов (Telegram / ссылка клиента):") }}</b>
+      <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px;max-height:220px;overflow:auto">{% for x in inbox %}
+        <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" name="inbox_ids" value="{{ x.id }}" style="width:auto"> {{ x.name }} <span class="k">{{ x.created[5:16] }}{{ (' · ' ~ x.label) if x.label else '' }}</span></label>{% endfor %}</div>
+      <div class="k">{{ L("Fayl tanlamasangiz ham bo'ladi — kamida bitta hujjat (yuklangan yoki belgilangan) kerak.","Можно не выбирать файл выше — нужен хотя бы один документ (загруженный или отмеченный).") }}</div></div>{% endif %}
+  </div>
+  <label class="f"><span data-i18n="decl.note">AI uchun izoh (ixtiyoriy)</span><textarea name="note" rows="2" data-i18n-ph="decl.noteph" data-uzph="masalan: yuk ikki mashinada keldi" placeholder="masalan: yuk ikki mashinada keldi">{{ fv.note or '' }}</textarea></label>
+  <button class="btn pri" style="align-self:flex-start" data-i18n="decl.go">Tayyorlash</button>
+</form>
+<script>
+(function () {
+  var f = document.querySelector('form[data-wait]'), info = document.getElementById('cbu');
+  function load() {
+    var d = f.ddate.value; if (!d) return;
+    fetch('/api/rates?date=' + d).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) { info.innerHTML = '<span class="t-uz">cbu.uz kursi olinmadi — qo\'lda kiriting</span><span class="t-ru">Курс cbu.uz не получен — введите вручную</span>'; return; }
+      var fmt = function (x) { return x.toLocaleString('ru-RU', {minimumFractionDigits: 2}).replace(/[  ]/g, ' '); };
+      f.rate_usd.value = fmt(r.USD); if (r.EUR) f.rate_eur.value = fmt(r.EUR);
+      info.innerHTML = 'cbu.uz · ' + d.split('-').reverse().join('.') + ' · USD ' + fmt(r.USD) + ' · EUR ' + fmt(r.EUR) + ' · RUB ' + fmt(r.RUB) + ' · CNY ' + fmt(r.CNY);
+    }).catch(function () {});
+  }
+  f.ddate.addEventListener('change', load);
+  if (!f.rate_usd.value && !{{ 'true' if pnd else 'false' }}) load();
+
+  var C = {{ comps|tojson }}, byId = {};
+  C.forEach(function (c) { byId[String(c.id)] = c; });
+  var sel = document.getElementById('csel'), mb = document.getElementById('missbox'), sub = document.querySelector('form[data-wait] button.pri');
+  var RU = document.documentElement.lang === 'ru';
+  function upd() {
+    if (!sel) { if (sub) sub.disabled = true; return; }
+    var c = byId[sel.value], miss = (c && c.miss) || [];
+    if (miss.length) {
+      mb.style.display = 'block';
+      mb.innerHTML = (RU ? 'Сначала заполните реквизиты компании: ' : "Avval kompaniya rekvizitlarini to'ldiring: ") + ((RU && c.miss_ru) ? c.miss_ru : miss).join(', ') +
+        ' — <a href="/company/' + c.id + '#req">' + (RU ? 'заполнить →' : "to'ldirish →") + '</a>';
+    } else { mb.style.display = 'none'; }
+    if (sub) sub.disabled = miss.length > 0;
+    var kinds = (c && c.kinds) || [];
+    document.querySelectorAll('.chk').forEach(function (li) {
+      var want = (li.dataset.codes.match(/\d{3}/g) || []), codes = (c && c.codes) || [], k = li.dataset.ckind,
+          has = want.some(function (x) { return codes.indexOf(x) >= 0; }) || (k === 'contract' && !codes.length && kinds.indexOf(k) >= 0);
+      li.querySelector('.cellnote').style.display = has ? 'inline' : 'none';
+    });
+  }
+  if (sel) sel.addEventListener('change', upd);
+  upd();
+  var fi = document.querySelector('input[name=files]');
+  fi.addEventListener('change', function () { document.getElementById('fcount').textContent = fi.files.length ? fi.files.length + ' ✓ — ' + Array.prototype.map.call(fi.files, function (f) { return f.name; }).join(', ') : ''; });
+  document.getElementById('cpy').addEventListener('click', function () {
+    var t = document.getElementById(document.documentElement.lang === 'ru' ? 'cl_ru' : 'cl_uz').value;
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).catch(function () {
+      var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); document.execCommand('copy'); a.remove();
+    }).finally(function () { document.getElementById('cpyok').style.display = 'inline'; });
+  });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,86 @@
+{% from "_jobstatus.html" import tr %}<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AIS asistent{% endblock %}</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/static/style.css?v=20261120b">
+<script src="/static/i18n.js?v=20261120b"></script>
+</head>
+<body>
+<div class="wrap">
+{% set p = request.url.path %}
+{% if p.startswith('/admin') %}
+<aside class="side admin">
+  <div class="logo"><b style="background:#5B4BC4">A</b> AIS asistent</div>
+  <nav class="nav">
+    <div class="sec" data-i18n="nav.admin">Admin</div>
+    <a href="/admin" class="{{ 'on' if p == '/admin' }}" data-i18n="nav.users">Foydalanuvchilar va xarajat</a>
+    <a href="/admin/stats" class="{{ 'on' if p.startswith('/admin/stats') }}"><span class="t-uz">Statistika</span><span class="t-ru">Статистика</span></a>
+    <a href="/admin/reestr" class="{{ 'on' if p.startswith('/admin/reestr') }}" data-i18n="nav.reestr">Reestr</a>
+    <a href="/admin/tickets" class="{{ 'on' if p.startswith('/admin/ticket') }}" data-i18n="nav.tickets">Murojaatlar</a>
+    <a href="/admin/billing" class="{{ 'on' if p.startswith('/admin/billing') }}" data-i18n="nav.billing">To'lovlar va tariflar</a>
+    <a href="/admin/audit" class="{{ 'on' if p.startswith('/admin/audit') }}" data-i18n="nav.audit">Jurnal</a>
+    <a href="/admin/kb" class="{{ 'on' if p.startswith('/admin/kb') }}" data-i18n="nav.kb">Bilimlar bazasi</a>
+    <a href="/admin/ais" class="{{ 'on' if p.startswith('/admin/ais') }}" data-i18n="nav.ais">AIS bazasi</a>
+    <a href="/admin/videos" class="{{ 'on' if p.startswith('/admin/videos') }}"><span class="t-uz">Video darsliklar</span><span class="t-ru">Видеоуроки</span></a>
+    <a href="/admin/settings" class="{{ 'on' if p.startswith('/admin/settings') }}" data-i18n="nav.settings">Sozlamalar</a>
+    <div style="height:8px"></div>
+    <a href="/kabinet" data-i18n="nav.client">← Mijoz ko'rinishi</a>
+  </nav>
+</aside>
+{% else %}
+<aside class="side">
+  <a href="/" class="logo" style="text-decoration:none;color:inherit" title="Sayt bosh sahifasi"><b>A</b> AIS asistent</a>
+  <nav class="nav">
+    <a href="/kabinet" class="{{ 'on' if p == '/kabinet' }}" data-i18n="nav.home">Bosh konsol</a>
+    <a href="/companies" class="{{ 'on' if p.startswith('/compan') }}" data-i18n="nav.companies">Kompaniyalar</a>
+    <div class="sec" data-i18n="nav.modules">Modullar</div>
+    <a href="/check/new" class="{{ 'on' if p.startswith('/check') }}" data-i18n="nav.check">Tekshiruv</a>
+    <a href="/tnved" class="{{ 'on' if p.startswith('/tnved') }}" data-i18n="nav.tnved">TN VED kodi</a>
+    <a href="/tranzit" class="{{ 'on' if p.startswith('/tranzit') }}" data-i18n="nav.tranzit">Tranzit Excel</a>
+    <a href="/decl/new" class="{{ 'on' if p.startswith('/decl') }}" data-i18n="nav.decl">Deklaratsiya XML</a>
+    <a href="/inbox" class="{{ 'on' if p.startswith('/inbox') }}"><span class="t-uz">Kiruvchi hujjatlar</span><span class="t-ru">Входящие документы</span></a>
+    <a href="/tovarlar" class="{{ 'on' if p.startswith('/tovarlar') }}"><span class="t-uz">Tovarlar bazasi</span><span class="t-ru">База товаров</span></a>
+    <div style="height:8px"></div>
+    <a href="/qonun" class="{{ 'on' if p.startswith('/qonun') }}" data-i18n="nav.law">Qonunchilik</a>
+    <a href="/help" class="{{ 'on' if p.startswith('/help') }}" data-i18n="nav.help">Yordam markazi</a>
+    <a href="/darslik"><span class="t-uz">Video darsliklar</span><span class="t-ru">Видеоуроки</span></a>
+    <a href="/plans" class="{{ 'on' if p.startswith('/plans') }}" data-i18n="nav.plans">Tarif va obuna</a>
+    <a href="/account" class="{{ 'on' if p.startswith('/account') }}" data-i18n="nav.account">Xavfsizlik</a>
+    {% if u and u.role == 'admin' %}<a href="/admin" data-i18n="nav.admin">Admin</a>{% endif %}
+  </nav>
+  {% if u and usage %}
+  <div class="meter">
+    <div style="display:flex;justify-content:space-between"><span>{{ u.plan }}</span><b>{{ usage.month }}{% if u.role != 'admin' %} / {{ u.monthly_limit }}{% endif %}</b></div>
+    {% if u.role != 'admin' %}<div class="bar"><i style="width:{{ [100, (usage.month * 100 // (u.monthly_limit or 1))]|min }}%"></i></div>{% endif %}
+    {% if usage.trial %}<div style="color:#8A97A8"><span class="t-uz">bepul sinov amallari</span><span class="t-ru">бесплатные пробные действия</span></div>{% else %}<div style="color:#8A97A8" data-i18n="plan.left">bu oy ishlatilgan</div>{% endif %}
+    {% if u.credits %}<div style="color:#8A97A8;margin-top:4px"><span class="t-uz">+{{ u.credits }} qo'shimcha amal</span><span class="t-ru">+{{ u.credits }} доп. действий</span></div>{% endif %}
+  </div>
+  {% endif %}
+</aside>
+{% endif %}
+<main>
+  <div class="top">
+    <div>{% block head %}{% endblock %}</div>
+    <div style="display:flex;gap:10px;align-items:center">
+      {% set _v = video_for(p) if video_for is defined else None %}
+      {% if _v %}<button type="button" class="btn sm" onclick="var d=document.getElementById('vdlg');d.showModal();d.querySelector('video').play()" title="Video">▶ <span class="t-uz">Qanday ishlaydi?</span><span class="t-ru">Как это работает?</span></button>
+      <dialog id="vdlg" style="border:0;padding:0;border-radius:14px;max-width:min(960px,94vw);background:#000" onclick="if(event.target===this){this.querySelector('video').pause();this.close()}">
+        <video src="/video/{{ _v.slug }}" controls playsinline preload="none" style="display:block;width:100%;max-height:80vh"></video>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;background:#fff"><b><span class="t-uz">{{ _v.title_uz }}</span><span class="t-ru">{{ _v.title_ru }}</span></b><span style="display:flex;gap:8px"><a class="btn sm" href="/darslik"><span class="t-uz">Barcha darsliklar</span><span class="t-ru">Все уроки</span></a><button class="btn sm" type="button" onclick="var d=document.getElementById('vdlg');d.querySelector('video').pause();d.close()">✕</button></span></div>
+      </dialog>{% endif %}
+      <div class="lang" role="group" aria-label="Til / Язык"><button type="button" data-lang="uz" onclick="setLang('uz')">UZ</button><button type="button" data-lang="ru" onclick="setLang('ru')">RU</button></div>
+      {% if u %}<a class="pill p-grey" href="/profile" title="Profil" style="padding:7px 12px;font-size:13px;text-decoration:none;{{ 'background:var(--acc);color:#fff' if request.url.path.startswith('/profile') else '' }}">👤 {{ u.name or u.login }}</a><a class="btn sm" href="/logout" data-i18n="nav.logout">Chiqish</a>{% endif %}
+    </div>
+  </div>
+  {% if flash %}<div class="flash {{ flash.kind }}">{{ tr(flash.msg) }}</div>{% endif %}
+  {% block body %}{% endblock %}
+  <div class="foot" data-i18n="foot">AIS asistent — mustaqil xizmat. GoldSoft yoki Bojxona qo'mitasining rasmiy mahsuloti emas.</div>
+</main>
+</div>
+<div class="loading" id="loading"><div class="spin"></div><div data-i18n="decl.wait">AI hujjatlarni o'qiyapti… odatda 20–60 soniya</div></div>
+</body>
+</html>

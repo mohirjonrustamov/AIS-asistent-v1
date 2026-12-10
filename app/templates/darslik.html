@@ -1,0 +1,39 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}
+{% block title %}{{ (cur.title_uz ~ ' — ') if cur else '' }}Video darsliklar — AIS asistent{% endblock %}
+{% block meta %}{{ seo("Video darsliklar — AIS asistent", "Qisqa video darsliklar: kompaniya rekvizitlari, hujjatlardan BYD XML tayyorlash, tekshirish va AIS «Декларант»ga import qilish.", "/darslik") }}{% endblock %}
+{% block headx %}<style>
+.vl{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.player{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#000}
+.player video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+.list{display:flex;flex-direction:column;gap:8px}
+.list a{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);transition:border-color .25s,transform .25s var(--ease)}
+.list a:hover{border-color:rgba(56,189,248,.5);transform:translateX(3px);text-decoration:none}
+.list a.on{border-color:var(--acc);background:rgba(56,189,248,.08)}
+.list i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;background:rgba(56,189,248,.12);color:var(--acc);font-weight:800}
+@media (max-width:900px){.vl{grid-template-columns:minmax(0,1fr)}}
+</style>{% endblock %}
+{% block body %}
+<div class="rv">
+<span class="kicker">{{ L("Darsliklar","Уроки") }}</span>
+<h1>{{ L("Video darsliklar","Видеоуроки") }}</h1>
+<p class="lead">{{ L("Har bir video — bitta ish, 1–2 daqiqa. Ko'ring va o'sha zahoti takrorlang.","Каждое видео — одно действие, 1–2 минуты. Посмотрите и сразу повторите.") }}</p>
+</div>
+{% if not vids %}
+<div class="card">{{ L("Darsliklar tayyorlanmoqda. Hozircha demo sahifasini ko'ring.","Уроки готовятся. Пока посмотрите демо.") }} <a href="/demo">Demo →</a></div>
+{% else %}
+<div class="vl rv" style="animation-delay:.1s">
+  <div class="stack">
+    <div class="player"><video controls playsinline preload="metadata" src="/video/{{ cur.slug }}"></video></div>
+    <div><h2 style="margin-bottom:6px">{{ L(cur.title_uz, cur.title_ru) }}</h2>{% if cur.desc_uz %}<p class="muted" style="margin:0">{{ L(cur.desc_uz, cur.desc_ru or cur.desc_uz) }}</p>{% endif %}</div>
+  </div>
+  <div class="list">
+    {% for v in vids %}<a href="/darslik?v={{ v.slug }}" class="{{ 'on' if v.slug == cur.slug }}"><i>{{ loop.index }}</i><span>{{ L(v.title_uz, v.title_ru) }}</span></a>{% endfor %}
+  </div>
+</div>
+{% endif %}
+<section class="cta-band rv">
+  <h2>{{ L("Ko'rdingizmi? Endi o'zingiz sinab ko'ring","Посмотрели? Теперь попробуйте сами") }}</h2>
+  <p>{{ L("Birinchi 5 ta amal bepul.","Первые 5 действий бесплатно.") }}</p>
+  {% if logged %}<a class="btn pri" href="/decl/new">{{ L("Deklaratsiya yaratish","Создать декларацию") }} →</a>{% else %}<a class="btn pri" href="/register">{{ L("Bepul boshlash","Начать бесплатно") }} →</a>{% endif %}
+</section>
+{% endblock %}

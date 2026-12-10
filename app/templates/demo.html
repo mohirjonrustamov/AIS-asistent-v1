@@ -1,0 +1,72 @@
+{% extends "_public.html" %}{% from "_jobstatus.html" import L %}{% from "_seo.html" import seo %}
+{% block title %}Demo: hujjatlardan BYD XML namunasi — AIS asistent{% endblock %}
+{% block meta %}{{ seo("Demo: hujjatlardan BYD XML namunasi — AIS asistent", "Ro'yxatdan o'tmasdan ko'ring: invoys, CMR va packing list'dan AIS «Декларант» uchun tayyorlangan BYD grafalari, 47-grafa to'lovlari va XML fayl.", "/demo") }}{% endblock %}
+{% block headx %}<style>
+.docs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.doc{border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#fff;cursor:zoom-in;transition:transform .35s var(--ease),box-shadow .35s}
+.doc:hover{transform:translateY(-3px);box-shadow:0 18px 40px -16px rgba(0,0,0,.7)}
+.doc img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top}
+.doc b{display:block;background:var(--bg2);color:var(--ink);font-size:13px;padding:8px 10px}
+.flow{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px;margin:18px 0}
+.flow span{flex:1;height:2px;background:linear-gradient(90deg,var(--acc),transparent)}
+.gr{display:grid;grid-template-columns:70px 1fr;gap:10px;padding:9px 0;border-bottom:1px dashed var(--line);font-size:14px}
+.gr:last-child{border:0}
+.gr .n{font-family:var(--mono);font-size:12px;color:var(--acc);padding-top:2px}
+.gr .s{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+dialog{border:0;padding:0;background:transparent;max-width:min(860px,94vw)}
+dialog::backdrop{background:rgba(2,6,12,.85)}
+dialog img{width:100%;border-radius:12px;display:block}
+@media (max-width:640px){.docs{grid-template-columns:1fr 1fr}}
+</style>{% endblock %}
+{% block body %}
+<div class="rv">
+<span class="kicker">Demo</span>
+<h1>{{ L("Hujjatlardan BYD — natija qanday ko'rinadi","Декларация из документов — как выглядит результат") }}</h1>
+<p class="lead">{{ L("Bu namunaviy (o'ylab topilgan) kompaniya va yuk. Chapda — mijoz yuborgan hujjatlar, o'ngda — ulardan tayyorlangan BYD grafalari, to'lovlar va AIS «Декларант»ga import qilinadigan XML. Ro'yxatdan o'tish shart emas, bepul amallaringiz sarflanmaydi.","Это вымышленная компания и груз. Слева — документы клиента, справа — заполненные графы ГТД, платежи и XML для импорта в АИС «Декларант». Регистрация не нужна, бесплатные действия не расходуются.") }}</p>
+</div>
+{% if err %}<div class="errbox">{{ err }}</div>{% endif %}
+<div class="grid2 rv" style="animation-delay:.1s;align-items:start">
+  <section class="card stack">
+    <h2>{{ L("1. Kiruvchi hujjatlar","1. Входящие документы") }}</h2>
+    <div class="docs">
+      {% for k, f, uz, ru in docs %}<div class="doc" onclick="zoom('/static/demo/{{ f }}')"><img src="/static/demo/{{ f }}" alt="{{ uz }}" loading="lazy"><b>{{ L(uz, ru) }}</b></div>{% endfor %}
+    </div>
+    <div class="muted small">{{ L("Hujjatlar turli tilda va turli formatda bo'lishi mumkin: PDF, telefon rasmi, Excel.","Документы могут быть на разных языках и в разных форматах: PDF, фото с телефона, Excel.") }}</div>
+    <div class="flow"><b style="color:var(--acc)">AIS asistent</b><span></span>{{ L("grafalar to'ldiriladi","графы заполняются") }}</div>
+    <h2>{{ L("3. Natija","3. Результат") }}</h2>
+    <div class="okbox">✓ {{ L("XML tayyor — AIS «Декларант»da «Import» orqali ochiladi","XML готов — открывается в АИС «Декларант» через «Импорт»") }}</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn pri" href="/demo/xml">{{ L("Namuna XML'ni yuklab olish","Скачать пример XML") }}</a><a class="btn" href="/register">{{ L("O'z hujjatlarimda sinash","Попробовать на своих документах") }} →</a></div>
+    <details><summary class="muted" style="cursor:pointer">{{ L("XML boshini ko'rish","Показать начало XML") }}</summary><pre class="code" style="margin-top:10px">{{ xml_head }}</pre></details>
+  </section>
+  <section class="card">
+    <h2>{{ L("2. BYD grafalari","2. Графы ГТД") }} <span class="pill acc">ИМ 40</span></h2>
+    {% set it = d['items'][0] %}
+    <div class="gr"><span class="n">1</span><div>ИМ 40 ЭД</div></div>
+    <div class="gr"><span class="n">2</span><div>{{ d.exporter.name }}<span class="s">{{ d.exporter.address }} · {{ L("manba: invoys, CMR","источник: инвойс, CMR") }}</span></div></div>
+    <div class="gr"><span class="n">8 / 9</span><div>{{ d.consignee.name }} · {{ L("STIR","ИНН") }} {{ d.consignee.inn }}<span class="s">{{ L("manba: kompaniya rekvizitlari","источник: реквизиты компании") }}</span></div></div>
+    <div class="gr"><span class="n">15 / 11</span><div>156 ({{ L("Xitoy","Китай") }}) · {{ L("savdo","торг.") }} 156</div></div>
+    <div class="gr"><span class="n">18 / 21</span><div class="mono">{{ d.transport.departure.number }}<span class="s">{{ L("manba: CMR","источник: CMR") }}</span></div></div>
+    <div class="gr"><span class="n">20</span><div>{{ d.delivery.incoterm }} {{ d.delivery.place }}</div></div>
+    <div class="gr"><span class="n">22 / 23</span><div>USD {{ '{:,.2f}'.format(calc._total_inv or it.invoice_value).replace(',', ' ') }} · {{ L("kurs","курс") }} {{ d.rate }}</div></div>
+    <div class="gr"><span class="n">31</span><div style="white-space:pre-line;font-size:13px">{{ b31 }}</div></div>
+    <div class="gr"><span class="n">33</span><div class="mono">{{ it.hs[:4] }} {{ it.hs[4:6] }} {{ it.hs[6:9] }} {{ it.hs[9:] }}<span class="s">{{ L("TN VED: tavsif bo'yicha","ТН ВЭД: по описанию") }}</span></div></div>
+    <div class="gr"><span class="n">35 / 38</span><div>{{ it.gross }} / {{ it.net }} {{ L("kg","кг") }}<span class="s">{{ L("manba: packing list","источник: упаковочный лист") }}</span></div></div>
+    <div class="gr"><span class="n">41</span><div>{{ it.qty }} {{ it.qty_unit }}</div></div>
+    <div class="gr"><span class="n">44</span><div>{% for x in d.documents %}{{ x.code }} {{ x.number }}{{ ', ' if not loop.last }}{% endfor %}</div></div>
+    {% if calc['items'] %}<div class="gr"><span class="n">45</span><div>{{ '{:,.2f}'.format(calc['items'][0]._cv_sum).replace(',', ' ') }} {{ L("so'm","сум") }}</div></div>{% endif %}
+    <h3 style="margin-top:18px">{{ L("47-grafa: to'lovlar","Графа 47: платежи") }}</h3>
+    <table><thead><tr><th>{{ L("Turi","Вид") }}</th><th class="num">{{ L("Asos","Основа") }}</th><th class="num">{{ L("Summa, so'm","Сумма, сум") }}</th></tr></thead><tbody>
+    {% for r in pay.rows %}<tr><td>{{ r.type }} — {{ L(r.name, {'Yig\'im':'Сбор','Boj':'Пошлина','Aksiz':'Акциз','QQS':'НДС'}.get(r.name, r.name)) }}</td><td class="num">{{ '{:,.2f}'.format(r.base).replace(',', ' ') }}</td><td class="num">{{ '{:,.2f}'.format(r.sum).replace(',', ' ') }}</td></tr>{% endfor %}
+    <tr><td><b>{{ L("Jami","Итого") }}</b></td><td></td><td class="num"><b>{{ '{:,.2f}'.format(pay.now).replace(',', ' ') }}</b></td></tr>
+    </tbody></table>
+    <div class="note" style="margin-top:14px">{{ L("Haqiqiy ishda har bir grafa yonida uning manbasi va shubhali joylar ko'rsatiladi; XML'ni AIS'ga yuborishdan oldin deklarant tekshiradi.","В реальной работе у каждой графы указан источник и отмечены сомнительные места; перед отправкой в АИС декларант проверяет XML.") }}</div>
+  </section>
+</div>
+<section class="cta-band rv">
+  <h2>{{ L("O'z hujjatlaringizda sinab ko'ring","Попробуйте на своих документах") }}</h2>
+  <p>{{ L("Birinchi 5 ta amal bepul — deklaratsiya, tekshiruv, TN VED yoki tranzit.","Первые 5 действий бесплатно — декларация, проверка, ТН ВЭД или транзит.") }}</p>
+  <a class="btn pri" href="/register">{{ L("Bepul boshlash","Начать бесплатно") }} →</a>
+</section>
+<dialog id="dz" onclick="this.close()"><img id="dzi" alt=""></dialog>
+{% endblock %}
+{% block js %}<script>function zoom(s){var d=document.getElementById('dz');document.getElementById('dzi').src=s;d.showModal();}</script>{% endblock %}

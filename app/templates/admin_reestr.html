@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub" data-i18n="re.hint">Faqat administrator ko'radi · firma nomlarisiz</div><h1 data-i18n="re.title">Bojxona qiymati reestri</h1>{% endblock %}
+{% block body %}
+<form class="card" method="get" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end">
+  <label class="f">{{ L("Kod TN VED","Код ТН ВЭД") }}<input name="hs" value="{{ f.get('hs','') }}"></label>
+  <label class="f">{{ L("Tavsif","Описание") }}<input name="descr" value="{{ f.get('descr','') }}"></label>
+  <label class="f">{{ L("Kelib chiqish (kod)","Происхождение (код)") }}<input name="origin" value="{{ f.get('origin','') }}"></label>
+  <label class="f">{{ L("Post","Пост") }}<input name="post" value="{{ f.get('post','') }}"></label>
+  <label class="f">{{ L("Sana dan","Дата с") }}<input type="date" name="d1" value="{{ f.get('d1','') }}"></label>
+  <label class="f">{{ L("Sana gacha","Дата по") }}<input type="date" name="d2" value="{{ f.get('d2','') }}"></label>
+  <label class="f">{{ L("Narx $ dan","Цена $ от") }}<input name="pmin" value="{{ f.get('pmin','') }}"></label>
+  <label class="f">{{ L("Narx $ gacha","Цена $ до") }}<input name="pmax" value="{{ f.get('pmax','') }}"></label>
+  <label class="f">AIS<select name="ais"><option value="" data-i18n="o.all">Hammasi</option><option value="qabul" {{ 'selected' if f.get('ais')=='qabul' }} data-i18n="ais.qabul">Qabul</option><option value="qaytdi" {{ 'selected' if f.get('ais')=='qaytdi' }} data-i18n="ais.qaytdi">Qaytdi</option><option value="-" {{ 'selected' if f.get('ais')=='-' }} data-i18n="o.unk">Noma'lum</option></select></label>
+  <button class="btn pri" data-i18n="re.search">Qidirish</button>
+</form>
+<section class="grid">
+  <div class="card"><div class="k" data-i18n="re.found">Topildi</div><div class="v">{{ stat.n }}</div></div>
+  <div class="card"><div class="k" data-i18n="re.avg">O'rtacha narx $</div><div class="v">{{ '%.3f'|format(stat.avg) if stat.avg is not none else '—' }}</div></div>
+  <div class="card"><div class="k" data-i18n="re.range">Min – max</div><div class="v" style="font-size:20px">{% if stat.min is not none %}{{ '%.3f'|format(stat.min) }} – {{ '%.3f'|format(stat.max) }}{% else %}—{% endif %}</div></div>
+</section>
+<section class="card" style="padding:0"><div class="scroll"><table>
+<thead><tr><th>{{ L('Kod','Код') }}</th><th>{{ L('Rejim','Режим') }}</th><th>{{ L('Tavsif','Описание') }}</th><th>{{ L('Narx (val.)','Цена (вал.)') }}</th><th>{{ L('Val.','Вал.') }}</th><th>{{ L('Narx $','Цена $') }}</th><th>{{ L('Birlik','Ед.') }}</th><th>{{ L("Jo'n.",'Стр. отпр.') }}</th><th>{{ L('Kelib chiq.','Стр. происх.') }}</th><th>{{ L('Post','Пост') }}</th><th>{{ L('Sana','Дата') }}</th><th>{{ L('YBD №','ГТД №') }}</th><th>{{ L('Tov.','Тов.') }}</th><th>{{ L('Usul','Метод') }}</th><th>MXIK</th><th>AIS</th><th>{{ L("AIS raqami","№ в АИС") }}</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.hs }}</td><td>{{ r.regime }}</td><td style="min-width:240px">{{ (r.descr or '')[:120] }}</td><td>{{ r.price_cur }}</td><td>{{ r.cur }}</td><td>{{ r.price_usd }}</td><td>{{ r.unit }}</td><td>{{ r.disp }}</td><td>{{ r.origin }}</td><td>{{ r.post }}</td><td>{{ r.date }}</td><td>{{ r.number }}</td><td>{{ r.item_no }}</td><td>{{ r.method }}</td><td>{{ r.mxik or '—' }}</td>
+<td>{% if r.ais_status == 'qabul' %}<span class="pill p-ok" data-i18n="ais.qabul">Qabul</span>{% elif r.ais_status == 'qaytdi' %}<span class="pill p-err" data-i18n="ais.qaytdi">Qaytdi</span>{% else %}—{% endif %}</td><td class="mono">{{ r.ais_reg or '—' }}</td></tr>{% endfor %}</tbody>
+</table></div></section>
+{% endblock %}

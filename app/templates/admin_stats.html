@@ -1,0 +1,101 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin</div><h1>{{ L("Statistika","Статистика") }}</h1>{% endblock %}
+{% block body %}
+<style>
+.st-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.st-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:14px 0 18px}
+.st-kpi{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#FAFBFC}
+.st-kpi .v{font-size:30px;line-height:1.1}
+.st-kpi.main{background:linear-gradient(135deg,#0B6E99,#0F4C75);border-color:transparent;color:#fff}
+.st-kpi.main .k{color:#CFE6F2}
+.st-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#16A34A;margin-right:6px;box-shadow:0 0 0 3px #DCFCE7}
+.st-chart{width:100%;height:auto;display:block}
+.st-chart text{font-size:11px;fill:#5B6472;font-family:Inter,system-ui,sans-serif}
+.st-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 2px}
+.st-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-2px}
+.st-users{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-left:40px;margin-right:6px}
+.st-users div{height:22px;border-radius:4px;background:#EEF1F4;font-size:11px;font-weight:600;color:#fff;display:flex;align-items:center;justify-content:center}
+.st-users div.on{background:#0F4C75}
+.st-cols{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media (max-width:900px){.st-cols{grid-template-columns:1fr}.st-users{margin-left:0}}
+.st-fun{display:flex;flex-direction:column;gap:10px}
+.st-fun .row2{display:grid;grid-template-columns:150px 1fr 70px;gap:10px;align-items:center;font-size:13px}
+.st-fun .bar{height:26px;border-radius:7px;background:#0B6E99;min-width:4px}
+.st-fun .conv{font-size:12px;color:var(--muted);text-align:right}
+.st-cf{border:1px dashed #9CC8DD;background:#F3FAFD;border-radius:12px;padding:14px 16px;margin-top:16px}
+.st-cf ol{margin:6px 0 10px 18px;padding:0;font-size:13px;line-height:1.6}
+</style>
+{% set use_cf = cf.has_data %}
+{% set bars = cf.series if use_cf else vs.daily %}
+{% set key = 'cf' if use_cf else 'n' %}
+{% set peak = cf.peak if use_cf else vs.peak %}
+{% set step = 5 if peak <= 20 else (10 if peak <= 60 else (20 if peak <= 150 else (50 if peak <= 400 else 100))) %}
+{% set top = ((peak / step)|round(0, 'ceil')|int) * step %}
+<section class="card">
+  <div class="st-head">
+    <div><h2 style="margin:0">{{ L("Saytga kirishlar","Посещаемость сайта") }}</h2>
+      <div class="k" style="margin-top:4px">{% if use_cf %}{{ L("Tashrifchilar — Cloudflare ma'lumoti (noyob IP). Onlayn va foydalanuvchilar — sayt hisoblagichi.","Посетители — данные Cloudflare (уникальные IP). Онлайн и пользователи — счётчик сайта.") }}{% else %}{{ L("Sayt hisoblagichi. Cloudflare ulansa, mehmonlarning to'liq tarixi ham chiqadi.","Счётчик сайта. После подключения Cloudflare появится полная история гостей.") }}{% endif %}</div></div>
+    {% if cf.connected %}<form method="post" action="/admin/cf/refresh" style="display:flex;gap:10px;align-items:center"><span class="k">{{ L("Yangilangan","Обновлено") }}: {{ cf.last or '—' }}</span><button class="btn sm">{{ L("Yangilash","Обновить") }}</button></form>{% endif %}
+  </div>
+  {% if cf.error and cf.connected %}<div class="warn" style="margin-top:10px">Cloudflare: {{ cf.error }}</div>{% endif %}
+
+  <div class="st-kpis">
+    <div class="st-kpi"><div class="k"><span class="st-dot"></span>{{ L("Hozir onlayn","Сейчас онлайн") }}</div><div class="v">{{ vs.online.n }}</div><div class="k">{{ L("ro'yxatdan o'tgan","зарегистр.") }}: {{ vs.online.u }}</div></div>
+    <div class="st-kpi"><div class="k">{{ L("Bugun","Сегодня") }}</div><div class="v">{{ (bars[-1][key]) if use_cf else vs.today.n }}</div><div class="k">{{ L("ro'yxatdan o'tgan","зарегистр.") }}: {{ vs.today.u }}</div></div>
+    <div class="st-kpi main"><div class="k">{{ L("30 kunda tashrifchilar","Посетителей за 30 дней") }}</div><div class="v">{{ "{:,}".format(cf.tot.u if use_cf else vs.month.n).replace(","," ") }}</div><div class="k">{% if use_cf %}{{ "{:,}".format(cf.tot.r).replace(","," ") }} {{ L("so'rov","запросов") }}{% else %}{{ L("shu oy","этот месяц") }}{% endif %}</div></div>
+    {% if use_cf and cf.best %}<div class="st-kpi"><div class="k">{{ L("Eng ko'p kirilgan kun","Пиковый день") }}</div><div class="v">{{ cf.best.cf }}</div><div class="k">{{ cf.best.day }}</div></div>{% endif %}
+    <div class="st-kpi"><div class="k">{{ L("Faol foydalanuvchilar, 30 kun","Активных пользователей, 30 дн") }}</div><div class="v">{{ cf.funnel.active }}</div><div class="k">{{ L("boshidan beri","за всё время") }}: {{ vs.total.u }}</div></div>
+  </div>
+
+  <div class="st-legend"><span><i style="background:#7FB3D5"></i>{{ L("Kunlik tashrifchilar","Посетители по дням") }}{% if use_cf %} (Cloudflare){% endif %}</span><span><i style="background:#0F4C75"></i>{{ L("Ro'yxatdan o'tgan foydalanuvchilar (pastki qator)","Зарегистрированные пользователи (нижняя строка)") }}</span></div>
+  <svg class="st-chart" viewBox="0 0 1000 230" role="img" aria-label="Kunlik tashrifchilar, 30 kun">
+    {% for i in range(5) %}{% set yv = top * i / 4 %}{% set y = 200 - 180 * i / 4 %}
+      <line x1="40" x2="994" y1="{{ y }}" y2="{{ y }}" stroke="{{ '#CBD5E0' if i == 0 else '#EEF1F4' }}" stroke-width="1"/>
+      <text x="32" y="{{ y + 4 }}" text-anchor="end">{{ yv|round|int }}</text>{% endfor %}
+    {% set bw = 954 / bars|length %}
+    {% for b in bars %}{% set h = 180 * b[key] / top if top else 0 %}{% set x = 40 + loop.index0 * bw %}
+      <rect x="{{ (x + 3)|round(1) }}" y="{{ (200 - h)|round(1) }}" width="{{ (bw - 6)|round(1) }}" height="{{ h|round(1) }}" rx="4" fill="{{ '#0B6E99' if loop.last else '#7FB3D5' }}"><title>{{ b.day }}: {{ b[key] }}</title></rect>
+      {% if b[key] and (b[key] == peak or loop.last) %}<text x="{{ (x + bw / 2)|round(1) }}" y="{{ (194 - h)|round(1) }}" text-anchor="middle" style="font-weight:600;fill:#111827">{{ b[key] }}</text>{% endif %}
+      {% if loop.index0 % 5 == 0 or loop.last %}<text x="{{ (x + bw / 2)|round(1) }}" y="220" text-anchor="middle">{{ b.day[8:10] }}.{{ b.day[5:7] }}</text>{% endif %}
+    {% endfor %}
+  </svg>
+  <div class="st-users">{% for d in vs.daily %}<div class="{{ 'on' if d.u }}" title="{{ d.day }}: {{ d.u }}">{{ d.u if d.u else '' }}</div>{% endfor %}</div>
+
+  <div class="st-cols">
+    <div>
+      <h3 style="margin:0 0 10px">{{ L("Voronka, oxirgi 30 kun","Воронка, последние 30 дней") }}</h3>
+      {% set f = cf.funnel %}{% set fmax = [f.visitors if use_cf else 0, f.regs, f.active, f.payers, 1]|max %}
+      <div class="st-fun">
+        {% if use_cf %}<div class="row2"><span>{{ L("Saytga kirdi","Зашли на сайт") }}</span><div class="bar" style="width:{{ (100 * f.visitors / fmax)|round(1) }}%"></div><b>{{ f.visitors }}</b></div>{% endif %}
+        <div class="row2"><span>{{ L("Ro'yxatdan o'tdi","Зарегистрировались") }}</span><div class="bar" style="width:{{ (100 * f.regs / fmax)|round(1) }}%;background:#2E86AB"></div><b>{{ f.regs }}</b></div>
+        <div class="row2"><span>{{ L("Faol ishladi","Работали активно") }}</span><div class="bar" style="width:{{ (100 * f.active / fmax)|round(1) }}%;background:#1E5F86"></div><b>{{ f.active }}</b></div>
+        <div class="row2"><span>{{ L("To'lov qildi","Оплатили") }}</span><div class="bar" style="width:{{ (100 * f.payers / fmax)|round(1) }}%;background:#0F4C75"></div><b>{{ f.payers }}</b></div>
+        {% if use_cf and f.visitors %}<div class="conv">{{ L("Tashrifdan ro'yxatdan o'tishga","Из посещения в регистрацию") }}: <b>{{ (100 * f.regs / f.visitors)|round(1) }}%</b></div>{% endif %}
+      </div>
+    </div>
+    <div>
+      <h3 style="margin:0 0 10px">{{ L("Oxirgi kirgan foydalanuvchilar","Последние заходившие") }}</h3>
+      {% if vs.recent %}<table><tbody>{% for r in vs.recent[:8] %}<tr><td><b>{{ r.login }}</b> <span class="k">{{ r.name or '' }}</span></td><td class="k" style="text-align:right">{{ L(r.ago[0], r.ago[1]) }}</td></tr>{% endfor %}</tbody></table>{% else %}<div class="k">—</div>{% endif %}
+    </div>
+  </div>
+
+  {% if cf.months %}<h3 style="margin:20px 0 8px">{{ L("Oylar bo'yicha","По месяцам") }}</h3>
+  <div class="scroll"><table><thead><tr><th>{{ L("Oy","Месяц") }}</th><th>{{ L("Tashrifchilar (Cloudflare)","Посетители (Cloudflare)") }}</th><th>{{ L("So'rovlar","Запросы") }}</th><th>{{ L("Trafik","Трафик") }}</th><th>{{ L("Yangi ro'yxatdan o'tganlar","Новые регистрации") }}</th><th>{{ L("Faol foydalanuvchilar","Активные пользователи") }}</th></tr></thead>
+  <tbody>{% for r in cf.months %}<tr><td><b>{{ r.m }}</b></td><td>{{ r.cf if r.cf is not none else '—' }}</td><td>{{ r.req if r.req is not none else '—' }}</td><td>{{ (r.mb ~ ' MB') if r.mb is not none else '—' }}</td><td>{{ r.regs }}</td><td>{{ r.users }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}
+
+  <details class="st-cf" {{ 'open' if not cf.connected }}>
+    <summary style="cursor:pointer;font-weight:600">{% if cf.connected %}{{ L("Cloudflare ulangan — sozlamalar","Cloudflare подключён — настройки") }}{% else %}{{ L("Cloudflare'ni ulash: mehmonlarning to'liq tarixi","Подключить Cloudflare: полная история гостей") }}{% endif %}</summary>
+    <ol>
+      <li>dash.cloudflare.com → {{ L("o'ng yuqorida profil","профиль справа вверху") }} → <b>My Profile</b> → <b>API Tokens</b> → <b>Create Token</b>.</li>
+      <li>{{ L("«Read analytics and logs» shablonini tanlang (yoki Custom: Zone → Analytics → Read va Zone → Zone → Read). Zone Resources: vedasistent.uz.","Выберите шаблон «Read analytics and logs» (или Custom: Zone → Analytics → Read и Zone → Zone → Read). Zone Resources: vedasistent.uz.") }}</li>
+      <li>{{ L("Tokenni nusxalab, quyiga qo'ying va «Ulash» ni bosing. Token faqat statistikani o'qiy oladi, saytni o'zgartira olmaydi.","Скопируйте токен, вставьте ниже и нажмите «Подключить». Токен только читает статистику и не может менять сайт.") }}</li>
+    </ol>
+    <form method="post" action="/admin/cf" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;align-items:end">
+      <label class="f">API token<input name="token" type="password" autocomplete="off" placeholder="{{ '••••••••' if cf.connected else '' }}"></label>
+      <label class="f">Zone ID {{ L("(ixtiyoriy — domen Overview sahifasida)","(необязательно — на странице Overview домена)") }}<input name="zone" autocomplete="off"></label>
+      <div style="display:flex;gap:8px"><button class="btn pri">{{ L("Ulash","Подключить") }}</button>{% if cf.connected %}<button class="btn" name="clear" value="1">{{ L("Uzish","Отключить") }}</button>{% endif %}</div>
+    </form>
+  </details>
+  <div class="k" style="margin-top:10px">{{ L("Sayt hisoblagichi botlar va adminni sanamaydi, IP saqlamaydi. Cloudflare esa noyob IP manzillarni sanaydi (ba'zi botlar ham kiradi).","Счётчик сайта не учитывает ботов и админа, IP не хранит. Cloudflare считает уникальные IP (часть ботов тоже попадает).") }}</div>
+</section>
+{% endblock %}

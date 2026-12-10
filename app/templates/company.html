@@ -1,0 +1,256 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}{% from "_jobstatus.html" import status, ais %}
+{% block head %}<div class="sub" data-i18n="cell.title">Kompaniya yacheykasi</div><h1>{{ c.name }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+  <div class="sub">INN {{ c.inn or '—' }}</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+    <a class="btn pri" href="/decl/new?company={{ c.id }}" data-i18n="home.new">Yangi deklaratsiya</a>
+    <a class="btn" href="/check/new" data-i18n="home.check">Hujjatlarni tekshirish</a>
+  </div>
+</section>
+{% if ais_on %}
+<section class="card" style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
+  <div><h2 style="margin:0">{{ L("AIS Deklarant bazasi","База АИС Декларант") }}</h2>
+  <div class="k">{% if ais_e %}{{ L("Bu STIR bo'yicha bazada","По этому ИНН в базе") }} <b>{{ ais_e.decls|length }}</b> {{ L("ta deklaratsiya, oxirgisi","деклараций, последняя") }} {{ ais_e.decls[0].date.split('-')|reverse|join('.') }}
+    · {% for x in ais_e.decls|map(attribute='regime')|unique %}<span class="pill p-info">{{ x }}</span> {% endfor %}
+  {% else %}{{ L("Bu STIR bo'yicha AIS bazasida deklaratsiya topilmadi.","По этому ИНН в базе АИС деклараций нет.") }}{% endif %}</div></div>
+  {% if ais_e %}<form method="post" action="/company/{{ c.id }}/ais-sync"><button class="btn">{{ L("Rekvizitlarni AIS bazasidan olish","Взять реквизиты из базы АИС") }}</button></form>{% endif %}
+</section>
+{% endif %}
+<section class="card" id="req">
+  <h2>{{ L("Doimiy rekvizitlar","Постоянные реквизиты") }}</h2>
+  <p class="k">{{ L("Deklaratsiya shu rekvizitlar, 2773-son yo'riqnoma va Bojxona kodeksi asosida tuziladi. 14 va 54-grafalar profilingizdan olinadi.","Декларация составляется по этим реквизитам, Инструкции № 2773 и Таможенному кодексу. Графы 14 и 54 берутся из вашего профиля.") }}
+  {% if req_src == 'template' %}<span class="pill p-info">{{ L("avvalgi ma'lumotdan olindi — tekshirib saqlang","взято из прежних данных — проверьте и сохраните") }}</span>{% elif req_src == 'saved' %}<span class="pill p-ok">{{ L("saqlangan","сохранено") }}</span>{% endif %}</p>
+  <form method="post" action="/company/{{ c.id }}/req" style="display:flex;flex-direction:column;gap:12px">
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">
+    {% for blk, k, uz, ru in req_form %}
+      {% set v = (req.get(k) if blk == '_' else (req.get(blk) or {}).get(k)) or '' %}
+      <label class="f"><span>{{ L(uz, ru) }}</span>
+        <input name="{{ blk }}.{{ k }}" value="{{ v }}" {% if (blk == 'bank' and k == 'name') %}data-ref="bank" placeholder="bank nomi, MFO yoki STIR" data-i18n-ph="bank.ph"{% elif blk == 'inspection' and k == 'license' %}data-ref="wh"{% endif %} {% if k in ('license_date',) %}type="date"{% endif %}></label>
+    {% endfor %}
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button type="button" class="btn sm" id="sq_fill">{{ L("STIR bo'yicha Soliq bazasidan to'ldirish (8, 9-grafa)","Заполнить из базы налоговой по ИНН (графы 8, 9)") }}</button><span class="k" id="sq_msg"></span></div>
+    <button class="btn pri" style="align-self:flex-start">{{ L("Rekvizitlarni saqlash","Сохранить реквизиты") }}</button>
+  </form>
+</section>
+<script>
+(function () {
+  var f = document.querySelector('#req form'); if (!f) return;
+  var cache = {};
+  function look(kind, q, cb) {
+    var k = kind + '|' + q; if (cache[k]) return cb(cache[k]);
+    fetch('/api/ais/refs?kind=' + kind + '&q=' + encodeURIComponent(q)).then(function (r) { return r.json(); })
+      .then(function (d) { cache[k] = d; cb(d); }).catch(function () {});
+  }
+  // O'z ochiluvchi ro'yxatimiz: brauzer datalist'i yozilgan matn bilan mos kelmagan variantlarni yashiradi
+  // (MFO, STIR yoki lotincha yozilganda bank chiqmasdi) — shuning uchun server natijasini to'g'ridan-to'g'ri ko'rsatamiz.
+  function suggest(inp, kind, row, pick) {
+    var box = document.createElement('div'); box.className = 'ac-box'; box.hidden = true;
+    inp.parentNode.style.position = 'relative'; inp.parentNode.appendChild(box); inp.removeAttribute('list');
+    inp.setAttribute('autocomplete', 'off');
+    var rows = [], t = null, act = -1;
+    function render() {
+      box.innerHTML = '';
+      rows.forEach(function (r, i) {
+        var p = row(r), d = document.createElement('div'); d.className = 'ac-item' + (i === act ? ' on' : '');
+        d.innerHTML = '<b></b><span class="k"></span>'; d.firstChild.textContent = p[0]; d.lastChild.textContent = p[1];
+        d.addEventListener('mousedown', function (e) { e.preventDefault(); choose(i); });
+        box.appendChild(d);
+      });
+      if (!rows.length && inp.value.trim().length >= 2) {
+        var e = document.createElement('div'); e.className = 'ac-item k';
+        e.textContent = document.documentElement.lang === 'ru' ? 'Ничего не найдено — можно ввести вручную' : "Topilmadi — qo'lda yozish mumkin";
+        box.appendChild(e);
+      }
+      box.hidden = !box.children.length;
+    }
+    function choose(i) { var r = rows[i]; if (!r) return; pick(r); box.hidden = true; }
+    inp.addEventListener('input', function () {
+      clearTimeout(t); act = -1;
+      if (inp.value.trim().length < 2) { box.hidden = true; return; }
+      t = setTimeout(function () { look(kind, inp.value.trim(), function (d) { rows = d; render(); }); }, 200);
+    });
+    inp.addEventListener('keydown', function (e) {
+      if (box.hidden) return;
+      if (e.key === 'ArrowDown') { act = Math.min(act + 1, rows.length - 1); render(); e.preventDefault(); }
+      else if (e.key === 'ArrowUp') { act = Math.max(act - 1, 0); render(); e.preventDefault(); }
+      else if (e.key === 'Enter' && act >= 0) { choose(act); e.preventDefault(); }
+      else if (e.key === 'Escape') { box.hidden = true; }
+    });
+    inp.addEventListener('blur', function () { setTimeout(function () { box.hidden = true; }, 150); });
+  }
+  var bank = f.querySelector('[data-ref=bank]'), wh = f.querySelector('[data-ref=wh]'), post = f.querySelector('input[name="_.post"]');
+  var setv = function (k, v) { var e = f.querySelector('input[name="' + k + '"]'); if (e && v != null) e.value = v; };
+  if (bank) {
+    suggest(bank, 'banks', function (r) { return [r.name, 'МФО ' + r.mfo + ' · ИНН ' + r.inn + (r.address ? ' · ' + r.address : '')]; },
+            function (r) { bank.value = r.name; setv('bank.bank_inn', r.inn); holder(); });
+  }
+  // 28-grafa: hisob egasi STIR — 8-grafa STIR'idan (bo'sh bo'lsa yoki 8-grafa bilan bir xil yurgan bo'lsa)
+  var cInn = f.querySelector('input[name="consignee.inn"]'), hInn = f.querySelector('input[name="bank.holder_inn"]');
+  var dg = function (v) { return (v || '').replace(/\D/g, ''); }, prevC = cInn ? dg(cInn.value) : '';
+  function holder() {
+    if (!cInn || !hInn) return;
+    var c = dg(cInn.value);
+    if (!hInn.value || hInn.value === prevC) hInn.value = c;
+    prevC = c;
+  }
+  if (cInn) { cInn.addEventListener('input', holder); cInn.addEventListener('change', holder); holder(); }
+  if (wh) suggest(wh, 'warehouses', function (r) { return [r.code, r.name + ' · ' + r.address]; },
+                  function (r) { wh.value = r.code; setv('inspection.license_date', r.start); setv('inspection.soato', r.district); });
+  if (post) suggest(post, 'posts', function (r) { return [r.code, r.name]; }, function (r) { post.value = r.code; });
+  document.getElementById('sq_fill').addEventListener('click', function () {
+    var inn = (f.querySelector('input[name="consignee.inn"]').value || '{{ c.inn or '' }}').replace(/\D/g, ''), m = document.getElementById('sq_msg');
+    m.textContent = '…';
+    fetch('/api/soliq/company?inn=' + inn).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.found) { m.textContent = '✕ ' + window.bi(d.error); return; }
+      var set = function (k, v) { var e = f.querySelector('input[name="' + k + '"]'); if (e && v && !e.value) e.value = v; };
+      ['consignee', 'financial'].forEach(function (b) { set(b + '.name', d.name_ais || d.name); set(b + '.address', d.address); set(b + '.inn', inn); set(b + '.soato', d.soato); });
+      set('consignee.phone', d.phone); holder();
+      var st = document.documentElement.lang === 'ru' ? (d.status_ru || d.status) : d.status;
+      m.textContent = '✓ ' + (d.name || '') + (st ? ' · ' + st : '') + ' — ' + (document.documentElement.lang === 'ru' ? 'пустые поля заполнены, проверьте и сохраните' : "bo'sh maydonlar to'ldirildi, tekshirib saqlang");
+    });
+  });
+})();
+</script>
+<section class="card" id="bcontract">
+  <h2>{{ L("Broker bilan shartnoma (54-grafa)","Договор с брокером (графа 54)") }}</h2>
+  <p class="k">{{ L("Kompaniya bilan bojxona brokeri o'rtasidagi shartnoma. Fayl kerak emas — raqami va sanasi har bir deklaratsiyaning 54-grafasiga («№ и дата договора») yoziladi.","Договор между компанией и таможенным брокером. Файл не нужен — номер и дата вписываются в графу 54 («№ и дата договора») каждой декларации.") }}</p>
+  <form method="post" action="/company/{{ c.id }}/broker_contract" style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+    <label class="f">{{ L("Shartnoma raqami","Номер договора") }}<input name="number" value="{{ bcon.number or '' }}" maxlength="40" placeholder="7"></label>
+    <label class="f">{{ L("Sanasi","Дата") }}<input type="date" name="date" value="{{ bcon.date or '' }}"></label>
+    <button class="btn pri sm">{{ L("Saqlash","Сохранить") }}</button>
+    {% if bcon.number %}<span class="k">{{ L("54-grafada","В графе 54") }}: <b class="mono">{{ bcon.number }}{% if bcon.date %} от {{ bcon.date.split('-')|reverse|join('.') }}г{% endif %}</b></span>{% endif %}
+  </form>
+</section>
+<section class="card">
+  <h2 data-i18n="cell.docs" id="docs">Doimiy hujjatlar</h2>
+  <p class="k" data-i18n="cell.docs_hint">Kontrakt, spetsifikatsiya, sertifikatlar — bir marta yuklanadi va har bir deklaratsiyada ishlatiladi.</p>
+  <div class="scroll"><table>
+  <thead><tr><th>{{ L("44-grafa","44-графа") }}</th><th>{{ L("Raqami","Номер") }}</th><th>{{ L("Sanasi","Дата") }}</th><th>{{ L("Amal qiladi","Действует до") }}</th><th>{{ L("Izoh","Примечание") }}</th><th></th></tr></thead>
+  <tbody>
+  {% for d in docs %}<tr>
+    <td><span class="pill p-vio mono">{{ d.title if d.code44 else d.title }}</span>{% if not d.code44 %} <span class="k">{{ {'contract':'KNT','spec':'SPES','cert':'SERT','poa':'DOV','other':'—'}[d.kind] }}</span>{% endif %}</td>
+    <td>{% if d.path %}<a href="/company/{{ c.id }}/doc/{{ d.id }}/file">{{ d.number or '📎' }}</a>{% else %}{{ d.number or '—' }}{% endif %}
+      {% if d.amount %}<div style="margin-top:6px;min-width:160px"><div style="height:8px;background:#EEF1F4;border-radius:4px"><div style="width:{{ d.pct|default(0)|int }}%;height:8px;border-radius:4px;background:{{ '#B45309' if (d.pct or 0) >= 80 else 'var(--acc)' }}"></div></div>
+      <div class="k">{{ '%.0f'|format(d.used or 0) }} / {{ '%.0f'|format(d.amount) }} {{ d.currency or '' }} · {{ '%.0f'|format(d.pct or 0) }}%</div></div>{% endif %}</td>
+    <td class="mono">{{ d.doc_date.split('-')|reverse|join('.') if d.doc_date else '' }}</td>
+    <td class="k">{{ d.valid_until.split('-')|reverse|join('.') if d.valid_until else '—' }}</td>
+    <td class="k" style="max-width:220px">{{ d.note or '' }}</td>
+    <td style="white-space:nowrap"><button type="button" class="btn sm" onclick="var r=document.getElementById('de{{ d.id }}');r.hidden=!r.hidden">{{ L("Tahrirlash","Изменить") }}</button>
+      <form method="post" action="/company/{{ c.id }}/doc/{{ d.id }}/delete" style="display:inline" onsubmit="return confirm(document.documentElement.lang==='ru'?'Удалить документ?':'Hujjat o\'chirilsinmi?')"><button class="btn sm" data-i18n="cell.del">O'chirish</button></form></td></tr>
+  <tr id="de{{ d.id }}" hidden><td colspan="6">
+    <form method="post" action="/company/{{ c.id }}/doc/{{ d.id }}/edit" enctype="multipart/form-data" class="drow" style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+      <label class="f">{{ L("Raqami","Номер") }}<input name="number" value="{{ d.number or '' }}"></label>
+      <label class="f">{{ L("Sanasi","Дата") }}<input type="date" name="doc_date" value="{{ d.doc_date or '' }}"></label>
+      <label class="f">{{ L("Amal qilish muddati","Срок действия") }}<input type="date" name="valid_until" value="{{ d.valid_until or '' }}"></label>
+      <label class="f" style="flex:1 1 220px">{{ L("Izoh (44-grafa)","Примечание (графа 44)") }}<input name="note" value="{{ d.note or '' }}" maxlength="300"></label>
+      {% if d.code44 == '301' or d.amount %}<label class="f">{{ L("Summa","Сумма") }}<input name="amount" value="{{ '%.2f'|format(d.amount) if d.amount else '' }}"></label>
+      <label class="f">{{ L("Valyuta","Валюта") }}<input name="currency" value="{{ d.currency or '' }}" maxlength="3"></label>{% endif %}
+      <label class="f">{{ L("Faylni almashtirish","Заменить файл") }}<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls"></label>
+      <button class="btn pri sm">{{ L("Saqlash","Сохранить") }}</button>
+    </form></td></tr>
+  {% else %}<tr><td colspan="6" class="k">{{ L("Hozircha hujjat yo'q","Документов пока нет") }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <form method="post" action="/company/{{ c.id }}/doc" enctype="multipart/form-data" id="docf" style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+    <div id="rows"></div>
+    <template id="rowt"><div class="drow">
+      <label class="f" style="position:relative">{{ L("44-grafa kodi","Код графы 44") }}<input class="dcq" autocomplete="off" placeholder="301, 220, kontrakt…" data-i18n-ph="c44.ph" value="301 KNT — Kontrakt"><input type="hidden" name="code" class="dc" value="301"><div class="ac-box" hidden></div></label>
+      <label class="f">{{ L("Raqami","Номер") }}<input name="number" placeholder="SMP-01/07-1"></label>
+      <label class="f">{{ L("Sanasi","Дата") }}<input type="date" name="doc_date"></label>
+      <label class="f">{{ L("Amal qilish muddati","Срок действия") }}<input type="date" name="valid_until"></label>
+      <label class="f">{{ L("Izoh","Примечание") }}<input name="note" maxlength="300" placeholder="№ / …"></label>
+      <label class="f amt">{{ L("Summa","Сумма") }}<input name="amount" placeholder="500000"></label>
+      <label class="f amt">{{ L("Valyuta","Валюта") }}<input name="currency" placeholder="USD" maxlength="3"></label>
+      <label class="f">{{ L("Fayl (PDF / rasm)","Файл (PDF / фото)") }}<input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xls"></label>
+      <button type="button" class="btn sm drm" title="×" aria-label="remove">×</button>
+    </div></template>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn sm" id="addrow">＋ {{ L("Hujjat qo'shish","Добавить документ") }}</button>
+      <button class="btn pri sm" data-i18n="cell.upload">Yuklash</button>
+    </div>
+  </form>
+  <script>
+  (function () {
+    var rows = document.getElementById('rows'), t = document.getElementById('rowt');
+    var C44 = {{ codes44|tojson }}, NC = {{ ncommon }};
+    var RU = function () { return document.documentElement.lang === 'ru'; };
+    var lbl = function (d) { return d.n + ' ' + ((RU() && d.code_ru) || d.code || '') + ' — ' + ((RU() && d.name_ru) || d.name || ''); };
+    var fold = function (t) { return String(t || '').toLowerCase().replace(/[ʻ'’`"«»]/g, ''); };
+    function search(q) {
+      q = fold(q).trim();
+      if (!q) return C44.slice(0, NC);
+      var digits = /^\d+$/.test(q), out = [];
+      C44.forEach(function (d, i) {
+        var sc = -1;
+        if (digits) { if (d.n === q) sc = 100; else if (String(d.n).indexOf(q) === 0) sc = 50; }
+        else {
+          var hay = fold([d.code, d.code_ru, d.name, d.name_ru].join(' '));
+          var ws = q.split(/\s+/);
+          if (ws.every(function (w) { return hay.indexOf(w) >= 0; })) sc = (fold(d.code + ' ' + d.code_ru).indexOf(ws[0]) >= 0 ? 40 : 10);
+        }
+        if (sc >= 0) out.push([sc - (i < NC ? 0 : 1) - i / 10000, d]);
+      });
+      return out.sort(function (a, b) { return b[0] - a[0]; }).slice(0, 25).map(function (x) { return x[1]; });
+    }
+    function add() {
+      var n = t.content.firstElementChild.cloneNode(true), sel = n.querySelector('.dc'), q = n.querySelector('.dcq'),
+          box = n.querySelector('.ac-box'), rows_ = [], act = -1;
+      function amt() { n.querySelectorAll('.amt').forEach(function (e) { e.style.display = sel.value === '301' ? '' : 'none'; }); }
+      function pick(d) { sel.value = d.n; q.value = lbl(d); box.hidden = true; amt(); }
+      function render() {
+        box.innerHTML = '';
+        rows_.forEach(function (d, i) {
+          var e = document.createElement('div'); e.className = 'ac-item' + (i === act ? ' on' : '');
+          e.innerHTML = '<b></b><span class="k"></span>';
+          e.firstChild.textContent = d.n + ' ' + ((RU() && d.code_ru) || d.code || '');
+          e.lastChild.textContent = (RU() && d.name_ru) || d.name || '';
+          e.addEventListener('mousedown', function (ev) { ev.preventDefault(); pick(d); });
+          box.appendChild(e);
+        });
+        box.hidden = !rows_.length;
+      }
+      q.addEventListener('focus', function () { q.select(); rows_ = search(''); act = -1; render(); });
+      q.addEventListener('input', function () { rows_ = search(q.value); act = rows_.length ? 0 : -1; render(); });
+      q.addEventListener('keydown', function (e) {
+        if (box.hidden) return;
+        if (e.key === 'ArrowDown') { act = Math.min(act + 1, rows_.length - 1); render(); e.preventDefault(); }
+        else if (e.key === 'ArrowUp') { act = Math.max(act - 1, 0); render(); e.preventDefault(); }
+        else if (e.key === 'Enter') { if (rows_[act]) pick(rows_[act]); e.preventDefault(); }
+        else if (e.key === 'Escape') { box.hidden = true; }
+      });
+      q.addEventListener('blur', function () {
+        setTimeout(function () {
+          box.hidden = true;
+          var d = C44.find(function (x) { return x.n === sel.value; });
+          if (d) q.value = lbl(d);
+        }, 150);
+      });
+      q._relabel = function () { var d = C44.find(function (x) { return x.n === sel.value; }); if (d) q.value = lbl(d); };
+      q._relabel(); setTimeout(q._relabel, 0);
+      amt();
+      n.querySelector('.drm').addEventListener('click', function () { if (rows.children.length > 1) n.remove(); });
+      rows.appendChild(n);
+      if (typeof setLang === 'function') { try { setLang(localStorage.getItem('lang') || 'uz'); } catch (e) {} }
+    }
+    document.getElementById('addrow').addEventListener('click', add); add();
+    new MutationObserver(function () { document.querySelectorAll('.dcq').forEach(function (q) { if (q._relabel) q._relabel(); }); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  })();
+  </script>
+</section>
+<section class="card" style="padding:0">
+  <h2 style="padding:16px 16px 0" data-i18n="cell.history">Deklaratsiyalar tarixi</h2>
+  <div class="scroll"><table>
+  <thead><tr><th data-i18n="c.no">YBD №</th><th>INV</th><th data-i18n="c.date">Sana</th><th data-i18n="c.state">Holat</th><th data-i18n="c.ais">AIS</th><th></th></tr></thead>
+  <tbody>{% for j in jobs %}<tr><td><a href="/decl/{{ j.id }}">{{ j.decl.number or ('#' ~ j.id) }}</a></td>
+  <td>{% for i in (j.decl.invoice or []) %}{{ i.number }} {% endfor %}</td><td>{{ j.created[:10] }}</td><td>{{ status(j.status) }}</td><td>{{ ais(j.ais_status) }}</td>
+  <td><form method="post" action="/job/{{ j.id }}/delete" style="display:inline" onsubmit="return confirm(document.documentElement.lang==='ru'?'Удалить из списка?':'Ro\'yxatdan o\'chirilsinmi?')"><input type="hidden" name="next" value="/company/{{ c.id }}"><button class="btn sm" title="O'chirish / Удалить" aria-label="delete">🗑</button></form></td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<form class="card" method="post" action="/company/{{ c.id }}/edit" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;align-items:end">
+  <label class="f"><span data-i18n="comp.name">Nomi</span><input name="name" value="{{ c.name }}"></label>
+  <label class="f"><span data-i18n="comp.inn">INN</span><input name="inn" value="{{ c.inn or '' }}"></label>
+  <label class="f"><span data-i18n="cell.notes">Izohlar</span><input name="notes" value="{{ c.notes or '' }}"></label>
+  <button class="btn" data-i18n="cell.save">Saqlash</button>
+</form>
+{% endblock %}

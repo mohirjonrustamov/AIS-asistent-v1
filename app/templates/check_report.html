@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}{% from "_jobstatus.html" import tr %}
+{% block head %}<div class="sub" data-i18n="nav.check">Tekshiruv</div><h1 data-i18n="chk.title">Hujjatlarni tekshirish</h1>{% endblock %}
+{% block body %}
+<section class="grid">
+  <div class="card"><div class="k" style="color:var(--ok);font-weight:600">✓</div><div class="v">{{ rep.matches|selectattr('ok')|list|length }}</div></div>
+  <div class="card"><div class="k" style="color:#92400E;font-weight:600">⚠ <span data-i18n="chk.mis">Farqlar</span></div><div class="v">{{ (rep.mismatches or [])|length }}</div></div>
+  <div class="card"><div class="k" style="color:#991B1B;font-weight:600">✕ <span data-i18n="chk.miss">Yetishmaydi</span></div><div class="v">{{ (rep.missing or [])|length }}</div></div>
+  <div class="card"><div class="k">{{ files|length }} {{ L("fayl","файл.") }} · {{ rep._model }}</div><div class="sub" style="margin-top:6px">{% for f in files %}{{ f.name }}{{ ', ' if not loop.last }}{% endfor %}</div></div>
+</section>
+<section class="card"><h2 data-i18n="chk.sum">Xulosa</h2><div>{{ tr(rep.summary) }}</div></section>
+<section class="card" style="padding:0">
+  <h2 style="padding:16px 16px 0" data-i18n="chk.match">Solishtirish jadvali</h2>
+  <div class="scroll"><table>
+  <thead><tr><th></th>{% for d in docs %}<th>{{ d }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for m in rep.matches or [] %}<tr><td><b>{{ tr(m.field) }}</b></td>
+  {% for d in docs %}{% set v = (m['values'] or {}).get(d) %}<td class="{{ 'bad' if not m.ok and v }}">{{ v if v else '—' }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+<div class="row">
+<section class="card"><h2 style="color:#92400E">⚠ <span data-i18n="chk.mis">Farqlar</span></h2><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">{% for x in rep.mismatches or [] %}<li>{{ tr(x) }}</li>{% endfor %}</ol></section>
+<section class="card"><h2 style="color:#991B1B">✕ <span data-i18n="chk.miss">Yetishmaydi</span></h2><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">{% for x in rep.missing or [] %}<li>{{ tr(x) }}</li>{% endfor %}</ol></section>
+</div>
+{% endblock %}

@@ -1,0 +1,190 @@
+{
+ "IM40": {
+  "blank": "ED",
+  "regime": "ИМ",
+  "procedure": "40",
+  "P240T1": "2",
+  "P47T1": "1",
+  "P55T1": "1",
+  "P60T1": "1",
+  "P61T1": "01",
+  "P115T1": "0",
+  "container": "0",
+  "cv_method": "1",
+  "transport": {
+   "border_mode": "30",
+   "inland_mode": "30",
+   "departure": {},
+   "border": {}
+  },
+  "delivery": {
+   "P241T1": "02"
+  },
+  "documents": [
+   {
+    "code": "904",
+    "abbr": "МЕТОД",
+    "number": "1"
+   }
+  ],
+  "items": [],
+  "invoice": [],
+  "contract": {},
+  "transport_costs": [],
+  "previous_doc": {
+   "kind": "ТД"
+  }
+ },
+ "IM40PND": {
+  "blank": "ED",
+  "regime": "ИМ",
+  "procedure": "40",
+  "decl_kind": "ПНД",
+  "P240T1": "2",
+  "P47T1": "1",
+  "P55T1": "1",
+  "P60T1": "1",
+  "P61T1": "01",
+  "P115T1": "3",
+  "container": "0",
+  "cv_method": "1",
+  "transport": {
+   "border_mode": "30",
+   "inland_mode": "30",
+   "departure": {},
+   "border": {}
+  },
+  "delivery": {
+   "P241T1": "01"
+  },
+  "documents": [
+   {
+    "code": "904",
+    "abbr": "МЕТОД",
+    "number": "1"
+   }
+  ],
+  "items": [],
+  "invoice": [],
+  "contract": {},
+  "transport_costs": [],
+  "previous_doc": {
+   "kind": "ТД"
+  }
+ },
+ "ND40": {
+  "blank": "ED",
+  "regime": "НД",
+  "procedure": "40",
+  "P240T1": "2",
+  "P47T1": "1",
+  "P55T1": "1",
+  "P60T1": "1",
+  "P61T1": "89",
+  "P115T1": "0",
+  "container": "0",
+  "cv_method": "1",
+  "transport": {
+   "border_mode": "40",
+   "inland_mode": "30",
+   "departure": {},
+   "border": {}
+  },
+  "delivery": {
+   "P241T1": "01"
+  },
+  "documents": [
+   {
+    "code": "904",
+    "abbr": "МЕТОД",
+    "number": "1"
+   }
+  ],
+  "items": [],
+  "invoice": [],
+  "contract": {},
+  "transport_costs": [],
+  "previous_doc": {
+   "kind": "ТД"
+  }
+ },
+ "IM74": {
+  "blank": "ED",
+  "regime": "ИМ",
+  "procedure": "74",
+  "P47T1": "1",
+  "P55T1": "1",
+  "P60T1": "1",
+  "P115T1": "0",
+  "container": "1",
+  "transport": {
+   "border_mode": "20",
+   "inland_mode": "20",
+   "departure": {},
+   "border": {}
+  },
+  "delivery": {},
+  "documents": [],
+  "items": [],
+  "invoice": [],
+  "contract": {},
+  "transport_costs": [],
+  "previous_doc": {
+   "kind": "ТД"
+  }
+ },
+ "IM70": {
+  "blank": "ED",
+  "regime": "ИМ",
+  "procedure": "70",
+  "P47T1": "1",
+  "P55T1": "1",
+  "P60T1": "1",
+  "P115T1": "0",
+  "container": "0",
+  "transport": {
+   "border_mode": "40",
+   "inland_mode": "40",
+   "departure": {},
+   "border": {}
+  },
+  "delivery": {},
+  "documents": [],
+  "items": [],
+  "invoice": [],
+  "contract": {},
+  "transport_costs": []
+ },
+ "EK10": {
+  "blank": "ED",
+  "regime": "ЭК",
+  "procedure": "10",
+  "P240T1": "2",
+  "P47T1": "1",
+  "P60T1": "1",
+  "P61T1": "01",
+  "P115T1": "0",
+  "container": "0",
+  "cv_method": "1",
+  "transport": {
+   "border_mode": "40",
+   "inland_mode": "40",
+   "departure": {},
+   "border": {}
+  },
+  "delivery": {
+   "P241T1": "01"
+  },
+  "documents": [
+   {
+    "code": "904",
+    "abbr": "МЕТОД",
+    "number": "1"
+   }
+  ],
+  "items": [],
+  "invoice": [],
+  "contract": {},
+  "transport_costs": []
+ }
+}

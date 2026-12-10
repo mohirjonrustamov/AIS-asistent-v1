@@ -1,0 +1,95 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin</div><h1 data-i18n="set.title">Sozlamalar</h1>
+{% endblock %}
+{% block body %}
+<form class="card" method="post" action="/admin/settings" style="display:flex;flex-direction:column;gap:14px;max-width:720px">
+  <label class="f"><span data-i18n="set.key">Anthropic API kaliti</span>
+    <input name="api_key" type="password" autocomplete="off" placeholder="{{ ('••••' ~ key_tail) if has_key else 'sk-ant-...' }}"></label>
+  <div class="k">{% if has_key %}{{ L("Kalit saqlangan (oxiri …" ~ key_tail ~ "). Almashtirish uchun yangisini kiriting.", "Ключ сохранён (оканчивается …" ~ key_tail ~ "). Чтобы заменить, введите новый.") }}{% else %}{{ L("Kalit hali kiritilmagan — AI ishlamaydi.","Ключ ещё не введён — ИИ не работает.") }}{% endif %}</div>
+  <div class="grid">
+    <label class="f"><span data-i18n="set.main">Asosiy model</span><input name="model_main" value="{{ model_main }}"></label>
+    <label class="f"><span data-i18n="set.strong">Qiyin holatlar uchun model</span><input name="model_strong" value="{{ model_strong }}"></label>
+    <label class="f"><span data-i18n="set.conf">Ishonch chegarasi</span><input name="min_conf" value="{{ min_conf }}"></label>
+    <label class="f">{{ L("Bir vaqtda AI tahlillari (navbat)","Одновременных AI-анализов (очередь)") }}<input name="ai_parallel" type="number" min="1" max="50" value="{{ ai_parallel }}">
+      <span class="k">{{ L("Hozir ishlayapti","Сейчас выполняется") }}: {{ ai_running }} · {{ L("navbatda","в очереди") }}: {{ ai_queue }}</span></label>
+  </div>
+  <label class="f"><span data-i18n="set.prices">Model narxlari ($ / 1 mln token: kirish, chiqish)</span><textarea name="prices" rows="6" class="mono">{{ prices }}</textarea></label>
+  <button class="btn pri" style="align-self:flex-start" data-i18n="set.save">Saqlash</button>
+</form>
+<section class="card" style="max-width:720px;display:flex;flex-direction:column;gap:10px">
+  <h2>{{ L("Zaxira nusxa","Резервная копия") }}</h2>
+  <div class="k">{{ L("Baza har kuni avtomatik nusxalanadi: data\\backups (oxirgi 14 kun). Hujjatlar bilan to'liq nusxa uchun data papkasini vaqti-vaqti bilan fleshkaga ko'chiring.","База копируется автоматически каждый день: data\\backups (последние 14 дней). Для полной копии с документами периодически копируйте папку data на флешку.") }}</div>
+  <form method="post" action="/admin/backup"><button class="btn">{{ L("Hozir nusxa olish","Сделать копию сейчас") }}</button></form>
+</section>
+<section class="card" id="telegram" style="max-width:720px;display:flex;flex-direction:column;gap:12px">
+  <h2>Telegram</h2>
+  <form method="post" action="/admin/tgbot" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:10px">
+    <label class="switch"><input type="checkbox" name="on" value="1" {{ 'checked' if tg_users_bot() }}> {{ L("Mijozlar shu botga hujjat yuborishi mumkin («Kiruvchi hujjatlar»)","Клиенты могут отправлять документы этому боту («Входящие документы»)") }}</label>
+    <button class="btn sm">{{ L("Saqlash","Сохранить") }}</button>
+    <div class="k" style="width:100%">{{ L("Yoqilganda bot doimiy ishlaydi; «Chat ID ni aniqlash» uchun botga /start yozing.","Когда включено, бот работает постоянно; для «Определить chat ID» напишите боту /start.") }}</div>
+  </form>
+  <ol class="k" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+    <li>{{ L("Telegram'da @BotFather ga /newbot yozing, botga nom bering va berilgan tokenni pastga kiriting.","В Telegram напишите @BotFather команду /newbot, задайте имя и вставьте выданный токен ниже.") }}</li>
+    <li>{{ L("O'z botingizni ochib /start yozing.","Откройте своего бота и напишите /start.") }}</li>
+    <li>{{ L("«Chat ID ni aniqlash» tugmasini bosing, keyin «Sinov xabari».","Нажмите «Определить chat ID», затем «Тестовое сообщение».") }}</li>
+  </ol>
+  <form method="post" action="/admin/telegram" style="display:flex;flex-direction:column;gap:10px">
+    <label class="f">{{ L("Bot tokeni","Токен бота") }}<input name="tg_token" type="password" autocomplete="off" placeholder="{{ '••••••••' if tg.token else '123456:ABC...' }}"></label>
+    <div class="k">{% if tg.chat %}{{ L("Ulangan chat:","Подключён чат:") }} <b>{{ tg.chat_name or tg.chat }}</b>{% else %}{{ L("Chat hali ulanmagan","Чат ещё не подключён") }}{% endif %}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <label class="switch"><input type="checkbox" name="ev_ticket" value="1" {{ 'checked' if tg.ev.ticket }}> {{ L("Yangi murojaat va javoblar","Новые обращения и ответы") }}</label>
+      <label class="switch"><input type="checkbox" name="ev_pay" value="1" {{ 'checked' if tg.ev.pay }}> {{ L("To'lov so'rovlari","Заявки на оплату") }}</label>
+      <label class="switch"><input type="checkbox" name="ev_limit" value="1" {{ 'checked' if tg.ev.limit }}> {{ L("Mijoz limiti tugadi","Лимит клиента исчерпан") }}</label>
+      <label class="switch"><input type="checkbox" name="ev_plan" value="1" {{ 'checked' if tg.ev.plan }}> {{ L("Obuna tugayapti (3 kun)","Подписка истекает (3 дня)") }}</label>
+      <label class="switch"><input type="checkbox" name="ev_security" value="1" {{ 'checked' if tg.ev.security }}> {{ L("Kirish bloklandi (xavfsizlik)","Вход заблокирован (безопасность)") }}</label>
+      <label class="switch"><input type="checkbox" name="tg_backup" value="1" {{ 'checked' if tg.backup }}> {{ L("Har kuni bazani Telegram'ga yuborish","Каждый день отправлять базу в Telegram") }}</label>
+    </div>
+    <div class="k">{{ L("Telegram'ga yuboriladigan nusxadan API kaliti va maxfiy kalitlar olib tashlanadi, lekin mijozlar ma'lumoti qoladi — botni faqat o'zingiz ishlating. Yuklangan hujjatlar (PDF, rasm) yuborilmaydi.","Из копии для Telegram удаляются API-ключ и секретные ключи, но данные клиентов остаются — используйте бота только сами. Загруженные документы (PDF, фото) не отправляются.") }}{% if tg.last %} {{ L("Oxirgi:","Последняя:") }} {{ tg.last }}{% endif %}</div>
+    <button class="btn pri" style="align-self:flex-start">{{ L("Saqlash","Сохранить") }}</button>
+  </form>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <form method="post" action="/admin/telegram/detect"><button class="btn sm">{{ L("Chat ID ni aniqlash","Определить chat ID") }}</button></form>
+    <form method="post" action="/admin/telegram/test"><button class="btn sm" name="what" value="msg">{{ L("Sinov xabari","Тестовое сообщение") }}</button></form>
+    <form method="post" action="/admin/telegram/test"><button class="btn sm" name="what" value="backup">{{ L("Hozir zaxira yuborish","Отправить копию сейчас") }}</button></form>
+  </div>
+</section>
+<section class="card" id="gateway" style="max-width:720px;display:flex;flex-direction:column;gap:12px">
+  <h2>{{ L("Telefonni tasdiqlash (Telegram Gateway)","Подтверждение телефона (Telegram Gateway)") }}</h2>
+  <ol class="k" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
+    <li>{{ L("gateway.telegram.org saytiga Telegram raqamingiz bilan kiring.","Войдите на gateway.telegram.org через свой номер Telegram.") }}</li>
+    <li>{{ L("Account settings → API token ni nusxalab pastga qo'ying. Kerak bo'lsa, xizmat nomi sifatida «AIS asistent» deb yozing.","Account settings → скопируйте API token и вставьте ниже. При необходимости укажите имя сервиса «AIS asistent».") }}</li>
+    <li>{{ L("Balansni to'ldiring: yetkazilgan har bir kod ≈ $0.01, yetkazilmasa pul qaytadi. O'z raqamingizga sinov bepul.","Пополните баланс: ≈ $0.01 за доставленный код, при недоставке деньги возвращаются. Тест на свой номер — бесплатно.") }}</li>
+  </ol>
+  <form method="post" action="/admin/gateway" style="display:flex;flex-direction:column;gap:10px">
+    <label class="f">Gateway API token<input name="gw_token" type="password" autocomplete="off" placeholder="{{ '••••••••' if gw.ready else '' }}"></label>
+    <label class="switch"><input type="checkbox" name="reg_open" value="1" {{ 'checked' if gw.reg_open }}> {{ L("Ochiq ro'yxatdan o'tish (mijoz o'zi akkaunt ochadi, Bepul tarif)","Открытая регистрация (клиент сам создаёт аккаунт, тариф Бесплатный)") }}</label>
+    <label class="switch"><input type="checkbox" name="reg_nocode" value="1" {{ 'checked' if gw.nocode }}> <b>{{ L("Kodsiz ro'yxatdan o'tish","Регистрация без кода") }}</b> — {{ L("mijoz ism, login va parol yozib darhol akkaunt ochadi, Telegram kodi yuborilmaydi va so'ralmaydi","клиент указывает имя, логин и пароль и сразу получает аккаунт; код в Telegram не отправляется и не запрашивается") }}</label>
+    <label class="switch"><input type="checkbox" name="require_phone" value="1" {{ 'checked' if gw.require }}> {{ L("Telefoni tasdiqlanmagan mijozlardan birinchi kirishda tasdiqlash so'ralsin","Требовать подтверждение телефона при первом входе") }}</label>
+    <div class="k">{{ L("Token kiritilmaguncha ro'yxatdan o'tish yopiq turadi (agar «Kodsiz ro'yxatdan o'tish» yoqilmagan bo'lsa) va hech kimdan kod so'ralmaydi. Kodsiz rejimda parolni tiklash Telegram orqali ishlamaydi — mijoz parolini admin «Foydalanuvchilar» bo'limida yangilaydi.","Пока токен не введён, регистрация закрыта (если не включена «Регистрация без кода») и коды не запрашиваются. В режиме без кода восстановление пароля через Telegram не работает — пароль клиенту меняет администратор в разделе «Пользователи».") }}</div>
+    <button class="btn pri" style="align-self:flex-start">{{ L("Saqlash","Сохранить") }}</button>
+  </form>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    <div><div class="k">{{ L("Holat","Статус") }}</div><b>{% if gw.ready %}<span class="pill p-ok">{{ L("ulangan","подключено") }}</span>{% else %}<span class="pill p-grey">{{ L("ulanmagan","не подключено") }}</span>{% endif %}</b></div>
+    <div><div class="k">{{ L("Balans","Баланс") }}</div><b>{{ ('$ ' ~ gw.balance) if gw.balance else '—' }}</b></div>
+    <div><div class="k">{{ L("Bu oy kodlar","Кодов за месяц") }}</div><b>{{ gw.n }}</b> <span class="k">({{ L("tasdiqlangan","подтв.") }} {{ gw.verified }})</span></div>
+    <div><div class="k">{{ L("Bu oy xarajat","Расход за месяц") }}</div><b>$ {{ '%.2f'|format(gw.cost) }}</b></div>
+  </div>
+  {% if gw.ready %}<form method="post" action="/admin/gateway/test" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+    <label class="f">{{ L("Sinov: o'z raqamingiz","Тест: ваш номер") }}<input name="phone" inputmode="tel" placeholder="+998 90 123 45 67"></label>
+    <button class="btn sm">{{ L("Sinov kodi yuborish","Отправить тестовый код") }}</button>
+  </form>{% endif %}
+</section>
+<section class="card" id="soliq" style="max-width:720px;display:flex;flex-direction:column;gap:12px">
+  <h2>{{ L("Soliq bazasi (STIR bo'yicha korxona ma'lumoti)","База налоговой (сведения о компании по ИНН)") }}</h2>
+  <div class="k">{{ L("my.soliq.uz → «Солиқ органларининг Марказий маълумотлар базасидан фойдаланишга рухсат бериш» xizmatidagi «Махфий калит»ni kiriting. STIR yozilganda kompaniya nomi, manzili, SOATO, OKED, QQS va rahbar o'zi to'ladi. Javoblar 7 kun saqlanadi.","Введите «Махфий калит» из услуги my.soliq.uz «Доступ к Центральной базе данных налоговых органов». При вводе ИНН сами заполнятся название, адрес, СОАТО, ОКЭД, НДС и руководитель. Ответы хранятся 7 дней.") }}</div>
+  <form method="post" action="/admin/soliq" style="display:flex;flex-direction:column;gap:10px">
+    <label class="f">{{ L("Maxfiy kalit (X-API-KEY)","Секретный ключ (X-API-KEY)") }}<input name="soliq_key" type="password" autocomplete="off" placeholder="{{ '••••••••' if sq.key else 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx' }}"></label>
+    <label class="f">URL<input name="soliq_url" class="mono" placeholder="https://my.soliq.uz/api/remote-access-api/company/info/%s?type=full" value="{{ sq.url }}"></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <label class="f">{{ L("Sinov uchun STIR","ИНН для проверки") }}<input name="test_inn" inputmode="numeric" placeholder="301234569"></label>
+      <button class="btn pri">{{ L("Saqlash va tekshirish","Сохранить и проверить") }}</button>
+    </div>
+    <div class="k">{% if sq.key %}<span class="pill p-ok">{{ L("kalit saqlangan","ключ сохранён") }}</span>{% else %}<span class="pill p-grey">{{ L("kalit kiritilmagan","ключ не введён") }}</span>{% endif %}</div>
+  </form>
+</section>
+{% endblock %}

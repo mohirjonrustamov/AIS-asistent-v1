@@ -1,0 +1,11 @@
+{% from "_jobstatus.html" import tr %}<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIS asistent — birinchi ishga tushirish</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/static/style.css?v=20261120b"><script src="/static/i18n.js?v=20261120b"></script></head>
+<body><div class="center"><form class="card" method="post" action="/setup">
+<div class="logo" style="color:var(--ink);padding:0"><b style="color:#fff">A</b> AIS asistent</div>
+<h1 style="margin:0;font-size:18px" data-i18n="setup.title">Birinchi ishga tushirish: administratorni yarating</h1>
+{% if flash %}<div class="flash {{ flash.kind }}">{{ tr(flash.msg) }}</div>{% endif %}
+<label class="f"><span data-i18n="adm.login">Login</span><input name="login" required autocomplete="username"></label>
+<label class="f"><span data-i18n="adm.name">Ism</span><input name="name"></label>
+<label class="f"><span data-i18n="adm.pw">Parol</span><input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+<button class="btn pri" data-i18n="setup.btn">Yaratish</button>
+</form></div></body></html>

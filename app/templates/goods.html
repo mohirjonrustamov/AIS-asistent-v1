@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ L("XML tayyor bo'lganda tovarlar o'zi qo'shiladi","Товары добавляются сами, когда XML готов") }}</div><h1>{{ L("Tovarlar bazasi","База товаров") }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div class="k">{{ L("Har safar XML yasalganda tovar nomi va TN VED kodi shu yerga yoziladi. Keyingi deklaratsiyada AI shu bazadan foydalanadi, kod farq qilsa — tekshiruv sahifasida ogohlantiradi.","При каждой выгрузке XML название товара и код ТН ВЭД сохраняются здесь. В следующих декларациях ИИ использует эту базу, а при расхождении кода — предупредит на странице проверки.") }}</div>
+  <form method="get" action="/tovarlar" style="display:flex;gap:8px;flex-wrap:wrap"><input name="q" value="{{ q }}" placeholder="{{ 'Nomi yoki kodi' }}" style="flex:1 1 260px"><button class="btn">{{ L("Qidirish","Найти") }}</button></form>
+</section>
+<section class="card" style="padding:0"><div class="scroll"><table>
+<thead><tr><th>{{ L("Tovar","Товар") }}</th><th>TN VED</th><th>{{ L("Kompaniya","Компания") }}</th><th>{{ L("Marta","Раз") }}</th><th>USD/{{ L("birlik","ед.") }}</th><th></th></tr></thead>
+<tbody>
+{% for g in rows %}<tr>
+  <td><form method="post" action="/tovarlar/{{ g.id }}/edit" id="ge{{ g.id }}" style="display:flex;gap:6px"><input name="descr" value="{{ g.descr }}" style="min-width:260px"></form></td>
+  <td><input form="ge{{ g.id }}" name="hs" value="{{ g.hs }}" size="11" class="mono" inputmode="numeric"></td>
+  <td class="k">{{ g.company or '' }}</td><td>{{ g.uses }}</td><td>{{ '%.2f'|format(g.price_usd) if g.price_usd else '' }} {{ g.unit or '' }}</td>
+  <td style="white-space:nowrap"><button class="btn sm" form="ge{{ g.id }}">{{ L("Saqlash","Сохранить") }}</button>
+    <form method="post" action="/tovarlar/{{ g.id }}/delete" style="display:inline" onsubmit="return confirm('O\'chirilsinmi? / Удалить?')"><button class="btn sm">✕</button></form></td>
+</tr>{% else %}<tr><td colspan="6" class="k">{{ L("Hozircha bo'sh. Birinchi XML tayyor bo'lgach tovarlar shu yerda paydo bo'ladi.","Пока пусто. Товары появятся после первой выгрузки XML.") }}</td></tr>{% endfor %}
+</tbody></table></div></section>
+<form class="card" method="post" action="/tovarlar/add" style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+  <h2 style="width:100%;margin:0">{{ L("Qo'lda qo'shish","Добавить вручную") }}</h2>
+  <label class="f" style="flex:2 1 280px">{{ L("Tovar nomi (31-grafa uslubida)","Название (как в графе 31)") }}<input name="descr" required></label>
+  <label class="f" style="flex:1 1 140px">TN VED<input name="hs" required inputmode="numeric" pattern="\d{10}" placeholder="8452210000"></label>
+  <label class="f" style="flex:1 1 180px">{{ L("Kompaniya","Компания") }}<select name="company_id"><option value="0">—</option>{% for c in comps %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></label>
+  <button class="btn pri">{{ L("Qo'shish","Добавить") }}</button>
+</form>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ L("Bir nechta deklarant — bitta ko'rinish","Несколько декларантов — один обзор") }}</div><h1>{{ L("Broker firma","Брокерская фирма") }}</h1>{% endblock %}
+{% block body %}
+{% if invite and not org %}
+<section class="card" style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+  <h2>{{ L("Firmaga taklif","Приглашение в фирму") }}</h2>
+  <div>«<b>{{ invite.name }}</b>» ({{ invite.owner }}) {{ L("sizni a'zo bo'lishga taklif qildi. A'zo bo'lsangiz, firma rahbari ishlaringiz ro'yxatini (raqam, sana, holat, kompaniya nomi) va oylik sonini ko'radi. Hujjatlar va deklaratsiya mazmuni ko'rinmaydi.","приглашает вас в фирму. Руководитель увидит список ваших работ (номер, дата, статус, название компании) и количество за месяц. Документы и содержимое деклараций не видны.") }}</div>
+  <form method="post" action="/firma/answer" style="display:flex;gap:8px"><button class="btn pri" name="accept" value="1">{{ L("Qabul qilish","Принять") }}</button><button class="btn">{{ L("Rad etish","Отклонить") }}</button></form>
+</section>
+{% endif %}
+{% if not org %}
+<form class="card" method="post" action="/firma/new" style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+  <h2>{{ L("Firma yaratish","Создать фирму") }}</h2>
+  <div class="k">{{ L("Firma rahbari deklarantlarni login bo'yicha taklif qiladi va ularning ishi bo'yicha umumiy hisobotni ko'radi (hujjatlar ko'rinmaydi). Har bir deklarant o'z tarifida qoladi.","Руководитель фирмы приглашает декларантов по логину и видит сводный отчёт по их работе (документы не видны). Каждый декларант остаётся на своём тарифе.") }}</div>
+  <label class="f">{{ L("Firma nomi","Название фирмы") }}<input name="name" required maxlength="120"></label>
+  <button class="btn pri" style="align-self:flex-start">{{ L("Yaratish","Создать") }}</button>
+</form>
+{% elif org.owner_id != u.id %}
+<section class="card" style="display:flex;flex-direction:column;gap:10px;max-width:720px">
+  <h2>«{{ org.name }}»</h2>
+  <div class="k">{{ L("Siz shu firma a'zosisiz. Rahbar ishlaringiz ro'yxati va sonini ko'radi; hujjatlar ko'rinmaydi.","Вы участник этой фирмы. Руководитель видит список и количество ваших работ; документы не видны.") }}</div>
+  <form method="post" action="/firma/remove/{{ u.id }}" onsubmit="return confirm('Chiqilsinmi? / Выйти?')"><button class="btn sm">{{ L("Firmadan chiqish","Выйти из фирмы") }}</button></form>
+</section>
+{% else %}
+<section class="grid">
+  <div class="card"><div class="k">{{ L("Firma","Фирма") }}</div><div class="v">{{ org.name }}</div></div>
+  <div class="card"><div class="k">{{ L("Deklarantlar","Декларантов") }}</div><div class="v">{{ members|length }}</div></div>
+  <div class="card"><div class="k">{{ L("Bu oy amallar","Действий за месяц") }}</div><div class="v">{{ members|sum(attribute='n_m') }}</div></div>
+  <div class="card"><div class="k">{{ L("Bu oy XML","XML за месяц") }}</div><div class="v">{{ members|sum(attribute='xml_m') }}</div></div>
+</section>
+<section class="card" style="padding:0"><h2 style="padding:16px 16px 0">{{ L("Deklarantlar","Декларанты") }}</h2><div class="scroll"><table>
+<thead><tr><th>{{ L("Deklarant","Декларант") }}</th><th>{{ L("Tarif","Тариф") }}</th><th>{{ L("Bu oy amal","Действий за мес.") }}</th><th>XML</th><th>{{ L("Oxirgi faollik","Последняя активность") }}</th><th></th></tr></thead>
+<tbody>{% for m in members %}<tr><td>{{ m.name or m.login }} <span class="k">{{ m.login }}</span></td><td>{{ m.plan }}</td><td>{{ m.n_m }} / {{ m.monthly_limit }}</td><td>{{ m.xml_m }}</td><td>{{ (m.last or '')[:16] }}</td>
+<td>{% if m.id != u.id %}<form method="post" action="/firma/remove/{{ m.id }}" onsubmit="return confirm('Firmadan chiqarilsinmi? / Исключить?')"><button class="btn sm">✕</button></form>{% endif %}</td></tr>{% endfor %}
+{% for m in pending %}<tr><td>{{ m.name or m.login }} <span class="k">{{ m.login }}</span></td><td colspan="4"><span class="pill p-warn">{{ L("taklif kutilmoqda","ожидает ответа") }}</span></td><td><form method="post" action="/firma/remove/{{ m.id }}"><button class="btn sm">✕</button></form></td></tr>{% endfor %}
+</tbody></table></div>
+<form method="post" action="/firma/invite" style="display:flex;gap:8px;flex-wrap:wrap;padding:0 16px 16px"><input name="login" required placeholder="login" style="flex:1 1 220px"><button class="btn pri">{{ L("Taklif qilish","Пригласить") }}</button></form></section>
+<section class="card" style="padding:0"><h2 style="padding:16px 16px 0">{{ L("Oxirgi ishlar","Последние работы") }}</h2><div class="scroll"><table>
+<thead><tr><th>#</th><th>{{ L("Deklarant","Декларант") }}</th><th>{{ L("Modul","Модуль") }}</th><th>{{ L("Kompaniya","Компания") }}</th><th>{{ L("YBD","ГТД") }}</th><th>{{ L("Holat","Статус") }}</th><th>{{ L("Sana","Дата") }}</th></tr></thead>
+<tbody>{% for j in jobs %}<tr><td>{{ j.id }}</td><td>{{ j.login }}</td><td>{{ j.module }}{{ (' ' ~ j.regime) if j.regime else '' }}</td><td>{{ j.company or '' }}</td><td class="mono">{{ j.number or '' }}</td><td>{{ j.status }}</td><td>{{ j.created[:16] }}</td></tr>
+{% else %}<tr><td colspan="7" class="k">{{ L("Hali ish yo'q.","Работ пока нет.") }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endif %}
+{% endblock %}

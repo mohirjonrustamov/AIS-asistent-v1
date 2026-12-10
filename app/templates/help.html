@@ -1,0 +1,23 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L, tst %}
+{% block head %}<div class="sub" data-i18n="hp.sub">Savolingiz bo'lsa — yozing, mutaxassis javob beradi</div><h1 data-i18n="nav.help">Yordam markazi</h1>{% endblock %}
+{% block body %}
+<div class="row">
+<form class="card" method="post" action="/help/new" enctype="multipart/form-data" style="display:flex;flex-direction:column;gap:12px">
+  <h2 data-i18n="hp.new">Yangi murojaat</h2>
+  <label class="f"><span data-i18n="hp.subject">Mavzu</span><input name="subject" required></label>
+  <label class="f"><span data-i18n="hp.job">Qaysi ish bo'yicha</span><select name="job_id"><option value="0" data-i18n="hp.nojob">umumiy savol</option>
+    {% for j in jobs %}<option value="{{ j.id }}" data-ru="{{ j.label_ru or j.label }}">{{ j.label }}</option>{% endfor %}</select></label>
+  <label class="f"><span data-i18n="hp.text">Xabar</span><textarea name="text" rows="4" required></textarea></label>
+  <label class="f"><span data-i18n="hp.file">Fayl yoki skrinshot</span><input type="file" name="file"></label>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:12px;border-radius:8px;background:#F7FBFD;border:1px solid #D6E8F1">
+    <input type="checkbox" name="grant" value="1" style="margin-top:2px"> <span data-i18n="hp.grant">Mutaxassisga tanlangan ish hujjatlarini 24 soat ko'rishga ruxsat beraman. Har bir ko'rish jurnalga yoziladi.</span></label>
+  <button class="btn pri" style="align-self:flex-start" data-i18n="hp.send">Yuborish</button>
+</form>
+<section class="card"><h2 data-i18n="hp.mine">Murojaatlarim</h2>
+  {% for t in tickets %}<a href="/help/{{ t.id }}" style="text-decoration:none;color:inherit"><div style="display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px">
+  <div><b>{{ t.subject }}</b><div class="k">#{{ t.id }} · {{ t.updated[:16] }}</div></div>
+  <span class="pill {{ {'yangi':'p-vio','jarayonda':'p-warn','javob berildi':'p-ok','yopilgan':'p-grey'}.get(t.status,'p-grey') }}">{{ tst(t.status) }}</span></div></a>
+  {% else %}<p class="k" data-i18n="hp.none">Hozircha murojaat yo'q.</p>{% endfor %}
+</section>
+</div>
+{% endblock %}

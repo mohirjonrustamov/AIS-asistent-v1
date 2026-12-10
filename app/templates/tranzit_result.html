@@ -1,0 +1,29 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}{% from "_jobstatus.html" import tr, L %}
+{% block head %}<div class="sub" data-i18n="nav.tranzit">Tranzit Excel</div><h1>#{{ j.id }}</h1>{% endblock %}
+{% block body %}
+{% if rep.warnings %}<section class="card"><h2 data-i18n="rev.warn">Tasdiqlashingiz kerak</h2>{% for w in rep.warnings %}<div class="warn">{{ tr(w) }}</div>{% endfor %}</section>{% endif %}
+<form method="post" action="/tranzit/{{ j.id }}/excel" class="card" style="padding:0">
+<input type="hidden" name="n" value="{{ rows|length + 3 }}">
+<div style="padding:14px 16px 0;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h2 style="margin:0" data-i18n="tz.sheet">«Информация о товара» varag'i</h2>
+<span class="k">{{ rows|length }} · {{ L('netto','нетто') }} {{ '%.2f'|format(tot.net) }} · {{ L('brutto','брутто') }} {{ '%.2f'|format(tot.gross) }} · {{ '%.2f'|format(tot.value) }}</span></div>
+<div class="scroll"><table>
+<thead><tr><th>№</th><th>Код ТН ВЭД</th><th>Марка</th><th>Описание</th><th>Стр.</th><th>Упак.</th><th>Ед.</th><th>Кол-во</th><th>Нетто</th><th>Брутто</th><th>Стоимость</th><th>Вал.</th><th>✕</th></tr></thead>
+<tbody>{% for i in range(rows|length + 3) %}{% set r = rows[i] if i < rows|length else {} %}
+<tr><td>{{ i + 1 }}</td>
+<td><input name="r{{ i }}_hs" value="{{ r.hs or '' }}" size="11"></td>
+<td><input name="r{{ i }}_brand" value="{{ r.brand or '' }}" size="14"></td>
+<td style="min-width:240px"><textarea name="r{{ i }}_description" rows="2" style="width:100%">{{ r.description or '' }}</textarea></td>
+<td><input name="r{{ i }}_origin" value="{{ r.origin or '' }}" size="3"></td>
+<td><input name="r{{ i }}_pkg" value="{{ r.pkg or '' }}" size="3"></td>
+<td><input name="r{{ i }}_unit" value="{{ r.unit or '' }}" size="3"></td>
+<td><input name="r{{ i }}_qty" value="{{ r.qty if r.qty is not none else '' }}" size="6"></td>
+<td><input name="r{{ i }}_net" value="{{ r.net if r.net is not none else '' }}" size="7"></td>
+<td><input name="r{{ i }}_gross" value="{{ r.gross if r.gross is not none else '' }}" size="7"></td>
+<td><input name="r{{ i }}_value" value="{{ r.value if r.value is not none else '' }}" size="9"></td>
+<td><input name="r{{ i }}_currency" value="{{ r.currency or '' }}" size="3"></td>
+<td><input type="checkbox" name="r{{ i }}_del" value="1" aria-label="O'chirish"></td></tr>{% endfor %}</tbody></table></div>
+<div style="padding:14px 16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn pri" data-i18n="tz.dl">Excel yuklab olish</button>
+<span class="k" data-i18n="tz.hint">Bo'sh qatorlar qo'shimcha tovar uchun. Kodlar: davlat СП1, qadoq СП2, birlik СП3, valyuta СП4.</span></div>
+</form>
+<div class="k">{{ rep._model }} · {% for f in files %}{{ f.name }}{{ ', ' if not loop.last }}{% endfor %}</div>
+{% endblock %}

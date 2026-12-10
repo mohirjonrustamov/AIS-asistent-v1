@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">{{ L("Bilim bazasi","База знаний") }}</div><h1>{{ L("Qonunchilik","Законодательство") }}</h1>{% endblock %}
+{% block body %}
+<section class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn sm {{ 'pri' if src != '2773' }}" href="/qonun">{{ L("Bojxona kodeksi","Таможенный кодекс") }}</a>
+    <a class="btn sm {{ 'pri' if src == '2773' }}" href="/qonun?src=2773">{{ L("2773-son yo'riqnoma (BYD to'ldirish)","Инструкция № 2773 (заполнение ГТД)") }}</a>
+  </div>
+  <form method="get" action="/qonun" style="display:flex;gap:8px;flex-wrap:wrap">
+    <input type="hidden" name="src" value="{{ src }}">
+    <input name="q" value="{{ q }}" placeholder="masalan: bojxona qiymati, vaqtincha saqlash, 44-grafa" data-i18n-ph="qonun.ph" style="flex:1 1 320px" aria-label="qidiruv">
+    <button class="btn pri">{{ L("Qidirish","Искать") }}</button>
+  </form>
+  <div class="k">{{ L("Manba: lex.uz, joriy tahrir. O'zbekcha va ruscha matn — tilni yuqoridagi UZ / RU tugmasi bilan almashtiring. Qidiruv ikkala tilda ishlaydi.","Источник: lex.uz, действующая редакция. Текст на узбекском и русском — язык переключается кнопками UZ / RU вверху. Поиск работает на обоих языках.") }}</div>
+</section>
+{% if item %}
+<section class="card" style="line-height:1.6">
+  {% for lg in ('uz', 'ru') %}{% set v = item[lg] %}
+  <div class="t-{{ lg }}">
+    {% if v.bolim %}<div class="k">{{ v.bolim }} · {{ v.bob }}</div>{% endif %}
+    <h2 style="font-size:17px">{{ v.title }}</h2>
+    <div style="white-space:pre-line">{{ v.text }}</div>
+  </div>{% endfor %}
+  <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+    {% set base = '/qonun?src=2773&b=' if item.kind == '2773' else '/qonun?m=' %}
+    {% if item.prev %}<a class="btn sm" href="{{ base }}{{ item.prev }}">← {{ L("Oldingi","Предыдущая") }}</a>{% endif %}
+    {% if item.next %}<a class="btn sm" href="{{ base }}{{ item.next }}">{{ L("Keyingi","Следующая") }} →</a>{% endif %}
+    {% if item.kind == 'kodeks' %}<a class="btn sm t-uz" target="_blank" rel="noopener" href="https://lex.uz/docs/-2876354">lex.uz ↗</a><a class="btn sm t-ru" target="_blank" rel="noopener" href="https://lex.uz/docs/2876352">lex.uz ↗</a>
+    {% else %}<a class="btn sm t-uz" target="_blank" rel="noopener" href="https://lex.uz/docs/-2924955">lex.uz ↗</a><a class="btn sm t-ru" target="_blank" rel="noopener" href="https://lex.uz/docs/2924953">lex.uz ↗</a>{% endif %}
+  </div>
+</section>
+{% endif %}
+{% if results %}
+<section class="card" style="padding:0">
+  {% if q %}<h2 style="padding:16px 16px 0">{{ L("Topildi: ","Найдено: ") }}{{ results|length }}</h2>{% endif %}
+  <div style="padding:6px 16px 16px;display:flex;flex-direction:column">
+  {% for r in results %}<a href="/qonun?{{ 'src=2773&b=' if src == '2773' else 'm=' }}{{ r.id }}{% if q %}&q={{ q|urlencode }}{% endif %}" style="padding:8px 0;border-bottom:1px solid #EEF1F4;text-decoration:none;color:var(--ink)">
+    <b style="font-weight:600">{{ L(r.t_uz, r.t_ru) }}</b>{% if r.s_uz or r.s_ru %}<div class="k">{{ L('…' ~ (r.s_uz or r.s_ru) ~ '…', '…' ~ (r.s_ru or r.s_uz) ~ '…') }}</div>{% endif %}</a>{% endfor %}
+  </div>
+</section>
+{% elif q %}<div class="warn">{{ L("Hech narsa topilmadi","Ничего не найдено") }}</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}
+{% block head %}<div class="sub">Admin</div><h1 data-i18n="adm.title">Admin paneli</h1>{% endblock %}
+{% block body %}
+{% if not u.totp_secret %}<div class="warn">{{ L("Admin akkauntida ikki bosqichli kirish yoqilmagan. Saytni internetga ochishdan oldin yoqing: ","На аккаунте администратора не включён двухэтапный вход. Включите до открытия сайта в интернет: ") }}<a href="/account">{{ L("Xavfsizlik","Безопасность") }}</a></div>{% endif %}
+{% if pending_pay %}<div class="warn">{{ L("Tasdiqlanmagan to'lov so'rovlari: ","Неподтверждённые заявки на оплату: ") }}<b>{{ pending_pay }}</b> — <a href="/admin/billing">{{ L("ko'rish","смотреть") }}</a></div>{% endif %}
+<section class="grid">
+  <div class="card"><div class="k" data-i18n="adm.cost">Bu oy API xarajati</div><div class="v">$ {{ '%.3f'|format(tot.s) }}</div><div class="k">{{ tot.i }} / {{ tot.o }} token</div></div>
+  <div class="card"><div class="k" data-i18n="adm.users">Foydalanuvchilar</div><div class="v">{{ users|length }}</div></div>
+  <div class="card"><div class="k" data-i18n="nav.reestr">Reestr</div><div class="v">{{ nre }}</div></div>
+</section>
+<div class="row">
+<section class="card"><h2 data-i18n="adm.bymodel">Model bo'yicha</h2><table><tbody>{% for r in by_model %}<tr><td>{{ r.model }}</td><td>{{ r.n }}</td><td>$ {{ '%.3f'|format(r.s or 0) }}</td></tr>{% endfor %}</tbody></table></section>
+<section class="card"><h2 data-i18n="adm.bymod">Modul bo'yicha</h2><table><tbody>{% for r in by_mod %}<tr><td data-i18n="nav.{{ r.module }}">{{ {'decl':'Deklaratsiya XML','check':'Tekshiruv','tnved':'TN VED kodi','tranzit':'Tranzit Excel'}.get(r.module, r.module) }}</td><td>{{ r.n }}</td><td>$ {{ '%.3f'|format(r.s or 0) }}</td><td class="k">{% if r.n %}≈ $ {{ '%.3f'|format((r.s or 0) / r.n) }} / 1{% endif %}</td></tr>{% endfor %}</tbody></table></section>
+</div>
+<section class="card" style="padding:0">
+  <h2 style="padding:16px 16px 0" data-i18n="adm.users">Foydalanuvchilar</h2>
+  <div class="scroll"><table>
+  <thead><tr><th data-i18n="adm.login">Login</th><th data-i18n="adm.plan">Tarif</th><th data-i18n="adm.ml">Limit/oy</th><th data-i18n="adm.dl">Limit/kun</th><th>{{ L("Obuna muddati","Подписка до") }}</th><th data-i18n="adm.jobs">Bu oy ishlar</th><th>$</th><th data-i18n="adm.active">Faol</th><th data-i18n="adm.newpw">Yangi parol</th><th></th></tr></thead>
+  <tbody>{% for x in users %}<tr><form method="post" action="/admin/users/{{ x.id }}">
+    <td><b>{{ x.login }}</b><div class="k">{{ x.name or '' }} · {{ x.role }}{% if x.org %} · {{ x.org }}{% endif %}</div><input name="phone" value="{{ x.phone or '' }}" placeholder="{{ 'telefon' }}" size="14" aria-label="phone" style="margin-top:4px">{% if x.phone and x.phone_verified %} <span class="pill p-ok">✓</span>{% endif %}</td>
+    <td><select name="plan">{% for p in ['Bepul','Standart','Pro','Korporativ','Admin'] %}<option {{ 'selected' if p == x.plan }}>{{ p }}</option>{% endfor %}</select></td>
+    <td><input name="monthly_limit" value="{{ x.monthly_limit }}" size="5"></td>
+    <td><input name="daily_limit" value="{{ x.daily_limit }}" size="4"></td>
+    <td><input type="date" name="plan_until" value="{{ x.plan_until or '' }}" aria-label="plan_until"></td>
+    <td>{{ x.jobs_m }}</td><td>{{ '%.3f'|format(x.cost_m) }}</td>
+    <td><input type="checkbox" name="active" value="1" {{ 'checked' if x.active }}></td>
+    <td><input name="password" type="password" size="10" autocomplete="new-password"></td>
+    <td style="white-space:nowrap"><button class="btn sm" data-i18n="adm.save">Saqlash</button>
+      <div class="k" style="margin-top:6px">{{ L("Qo'sh. amal","Доп. действия") }}: {{ x.credits or 0 }} <input name="add" size="3" placeholder="+5" aria-label="credits"> <button class="btn sm" formaction="/admin/users/{{ x.id }}/credits">+</button></div>
+      {% if x.totp_secret %}<div class="k" style="margin-top:6px">2FA ✓ <button class="btn sm" formaction="/admin/users/{{ x.id }}/2fa-reset">{{ L("Bekor qilish","Сбросить") }}</button></div>{% endif %}</td></form></tr>{% endfor %}</tbody></table></div>
+</section>
+<form class="card" method="post" action="/admin/users/new" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end">
+  <h2 style="grid-column:1/-1" data-i18n="adm.newuser">Yangi foydalanuvchi (test mijoz)</h2>
+  <label class="f"><span data-i18n="adm.login">Login</span><input name="login" required></label>
+  <label class="f"><span data-i18n="adm.name">Ism</span><input name="name"></label>
+  <label class="f">{{ L("Telefon (shu raqam bilan ham kira oladi)","Телефон (можно входить и по нему)") }}<input name="phone" placeholder="+998 90 123 45 67"></label>
+  <label class="f"><span data-i18n="adm.pw">Parol</span><input name="password" type="password" minlength="8" required autocomplete="new-password"></label>
+  <label class="f"><span data-i18n="adm.plan">Tarif</span><select name="plan"><option>Bepul</option><option>Standart</option><option>Pro</option><option>Korporativ</option></select></label>
+  <label class="f"><span data-i18n="adm.ml">Limit/oy</span><input name="monthly_limit" value="20"></label>
+  <label class="f"><span data-i18n="adm.dl">Limit/kun</span><input name="daily_limit" value="5"></label>
+  <button class="btn pri" data-i18n="adm.create">Yaratish</button>
+</form>
+{% endblock %}

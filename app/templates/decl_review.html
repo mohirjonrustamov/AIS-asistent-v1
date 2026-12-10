@@ -1,0 +1,371 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}{% from "_jobstatus.html" import status, ais, tr, L %}
+{% macro src() %}{% set l = srcs(aiout.sources, *varargs) %}{% for s in l %}<span data-l="{{ s }}" class="pill srcp {{ 'p-warn' if 'taxmin' in s else ('p-vio' if s in ('shablon','kontrakt','sertifikat') or 'yacheyka' in s else 'p-info') }}"{% if s in ('taxmin','tranzit','shablon','kontrakt','sertifikat','yacheyka','invoys','qadoq',"qo'lda") %} data-i18n="src.{{ s }}"{% endif %}>{{ s }}</span> {% endfor %}{% endmacro %}
+{% block head %}<div class="sub">{{ c.name }} · {{ status(j.status) }}</div><h1><span data-i18n="rev.title">Deklaratsiyani tekshirish</span> · {{ decl.number }}</h1>{% endblock %}
+{% block body %}
+{% if basis %}
+<section class="card" style="padding:12px 16px"><div style="display:flex;gap:10px;flex-wrap:wrap;align-items:baseline">
+  <b>{{ L("Asos","Основание") }}:</b>
+  <a href="/qonun?src=2773&b={{ basis.bob }}">{{ L("2773-son yo'riqnoma, " ~ basis.title, "Инструкция № 2773, " ~ (basis.title_ru or basis.title)) }}</a>
+  <span class="k">({{ L(basis.bands ~ "-bandlar", "п. " ~ basis.bands) }})</span>
+  {% if basis.kod %}<a class="k" href="/qonun?src=kodeks&m={{ basis.kod_a }}">{{ L("Bojxona kodeksi " ~ basis.kod ~ "-moddalar", "Таможенный кодекс, ст. " ~ basis.kod) }}</a>{% endif %}
+</div>
+<div class="k" style="margin-top:4px">{{ L("Kompaniya: " ~ basis.role ~ "-grafa", "Компания: графа " ~ basis.role) }} · {{ L("Deklarant to'ldiradigan grafalar", "Графы, заполняемые декларантом") }}: {{ basis.grafas }}</div>
+</section>
+{% endif %}
+{% if aiout.warnings %}
+<section class="card"><h2 data-i18n="rev.warn">Tasdiqlashingiz kerak</h2>
+{% for w in aiout.warnings %}<div class="warn">{{ tr(w) }}</div>{% endfor %}
+<div class="k"><span data-i18n="rev.model">Model</span>: {{ aiout._model }} · <span data-i18n="rev.conf">ishonch</span> {{ aiout.confidence }}</div></section>
+{% endif %}
+
+{% if gchk %}
+<section class="card"><h2>{{ L("Yo'riqnoma va AIS rejim qoidalari bo'yicha","По Инструкции и правилам режима АИС") }}</h2>
+{% for lvl, box, text in gchk %}{% set mp = (text ~ '').split(' ‖ ') %}<div class="{{ 'errbox' if lvl == 'XATO' else 'warn' }}">{{ L(box ~ '-grafa: ' ~ mp[0], 'Графа ' ~ box ~ ': ' ~ (mp[1] if mp|length > 1 else mp[0])) }}</div>{% endfor %}
+{% if decl._from == 'skeleton' %}<div class="k">{{ L("Deklaratsiya yo'riqnoma, Kodeks va kompaniya rekvizitlari asosida tuzilgan: bo'sh grafalarni rekvizitlarda yoki profilingizda to'ldiring.","Декларация составлена по Инструкции, Кодексу и реквизитам компании: пустые графы заполните в реквизитах или в профиле.") }}</div>{% endif %}
+</section>
+{% endif %}
+{% if gx and (gx.price_risk or gx.goods_hints) %}
+<section class="card"><h2>{{ L("Xavf va tovarlar bazasi","Риски и база товаров") }}</h2>
+{% for w in gx.price_risk %}<div class="warn">{{ tr(w) }}</div>{% endfor %}
+{% for w in gx.goods_hints %}<div class="warn">{{ tr(w) }}</div>{% endfor %}
+</section>
+{% endif %}
+{% if gx and gx.req_docs %}
+<section class="card"><h2>{{ L("Ruxsat hujjatlari — tekshiring","Разрешительные документы — проверьте") }}</h2>
+<div class="k" style="margin-bottom:8px">{{ L("Tovar kodlari bo'yicha ehtimoliy talablar (eslatma). Tovaringizga taalluqli bo'lsa — 44-grafaga hujjat kodini qo'shing.","Возможные требования по кодам товаров (подсказка). Если относится к вашему товару — добавьте код документа в графу 44.") }}</div>
+<table><tbody>{% for d in gx.req_docs %}<tr><td>{% if d.ok %}<span class="pill p-ok">✓ 44</span>{% else %}<span class="pill p-warn">?</span>{% endif %}</td>
+<td>{{ L(d.uz, d.ru) }} <span class="mono k">{{ d.codes|join(', ') }}</span><div class="k">{{ L("tovar","товар") }} {{ d['items']|join(', ') }}: {{ d.names|unique|join('; ') }}</div></td></tr>{% endfor %}</tbody></table>
+{% if gx.client_msg %}<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:600">{{ L("Mijozga xabar (hujjat so'rash)","Сообщение клиенту (запрос документов)") }}</summary>
+<textarea id="cmsg" rows="7" style="width:100%;margin-top:8px">{{ gx.client_msg.uz }}
+
+{{ gx.client_msg.ru }}</textarea>
+<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn sm" onclick="navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('cmsg').value);this.textContent='✓'">{{ L("Nusxa olish","Копировать") }}</button>
+<a class="btn sm" target="_blank" rel="noopener" href="https://t.me/share/url?url=%20&text={{ (gx.client_msg.uz ~ '
+
+' ~ gx.client_msg.ru)|urlencode }}">Telegram</a></div></details>{% endif %}
+</section>
+{% endif %}
+<form method="post" action="/decl/{{ j.id }}/build" style="display:flex;flex-direction:column;gap:18px">
+<div class="row">
+<section class="card">
+  <h2 data-i18n="rev.main">Asosiy ma'lumotlar</h2>
+  <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <label class="f"><span data-i18n="decl.number">YBD raqami</span><input name="number" value="{{ decl.number }}" maxlength="6" inputmode="numeric" pattern="\d{1,6}" title="6 xonali raqam / 6 цифр"></label>
+    <label class="f"><span data-i18n="decl.date">Sana</span><input type="date" name="date" value="{{ decl.date }}"></label>
+    <label class="f">{{ L("Kurs","Курс") }} ({{ decl.currency }})<input name="rate" value="{{ decl.rate if decl.rate is not none else '' }}"></label>
+    <label class="f"><span data-i18n="decl.usd">Kurs USD</span><input name="rate_usd" value="{{ decl.rate_usd if decl.rate_usd is not none else '' }}"></label>
+
+  </div>
+  <h2 style="margin-top:16px" data-i18n="rev.files">Yuklangan hujjatlar</h2>
+  <ul style="margin:0;padding-left:18px">{% for f in files %}<li><a href="#" class="fopen" data-i="{{ loop.index0 }}">{{ f.name }}</a></li>{% endfor %}</ul>
+</section>
+</div>
+{% set ex = decl.exporter or {} %}{% set dl = decl.delivery or {} %}{% set tp = decl.transport or {} %}{% set dep = tp.departure or {} %}{% set bor = tp.border or {} %}{% set pv = decl.previous_doc or {} %}{% set ct = decl.contract or {} %}
+{% set invs = decl.invoice if decl.invoice is iterable and decl.invoice is not mapping and decl.invoice is not string else ([decl.invoice] if decl.invoice else []) %}
+<section class="card" style="padding:0" id="srcCard">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 16px 8px;flex-wrap:wrap">
+    <h2 style="margin:0" data-i18n="rev.src">Qiymatlar manbasi</h2>
+    <label class="switch"><input type="checkbox" name="edit_src" value="1" onchange="document.getElementById('srcCard').classList.toggle('editing', this.checked)"> <span data-i18n="rev.editsrc">O'zgartirishga ruxsat</span></label>
+  </div>
+  <div class="k" style="padding:0 16px 8px">{{ L("BYD blanki ko'rinishida. Har grafa ostida — qiymat manbasi. Xira grafalar shu rejimda yo'riqnoma bo'yicha to'ldirilmaydi. Tuzatish uchun «O'zgartirishga ruxsat»ni belgilang va «Saqlash»ni bosing.","В виде бланка ГТД. Под каждой графой — источник значения. Бледные графы в этом режиме по Инструкции не заполняются. Чтобы исправить, отметьте «Разрешить изменения» и нажмите «Сохранить».") }}</div>
+  {% macro box(n, title, cls='c6', keys=()) %}{% set mk = namespace(l='', m=[]) %}{% for t in n.split('/') %}{% set g = (gmark or {}).get(t) %}{% if g %}{% set mk.m = mk.m + g.msgs %}{% if g.lvl == 'XATO' or (g.lvl == 'DIQQAT' and mk.l != 'XATO') or (g.lvl == 'EDIT' and not mk.l) %}{% set mk.l = g.lvl %}{% endif %}{% endif %}{% endfor %}<div class="gb {{ cls }}{{ ' off' if n in (gclosed or []) }}{{ ' mk-' ~ mk.l|lower if mk.l }}"{% if mk.m %} title="{{ mk.m|unique|join('\n') }}"{% endif %}><div class="gl"><b>{{ n }}</b> {{ title }}{% if mk.l == 'XATO' %} <span class="mkb e">{{ L("xato","ошибка") }}</span>{% elif mk.l == 'DIQQAT' %} <span class="mkb w">{{ L("diqqat","внимание") }}</span>{% elif mk.l == 'EDIT' %} <span class="mkb u">{{ L("tuzatilgan","исправлено") }}</span>{% endif %}</div>{{ caller() }}{% if keys %}<div class="gs">{{ src(*keys) }}</div>{% endif %}</div>{% endmacro %}
+  {% macro inp(name, val, ph='', w='') %}<input name="{{ name }}" value="{{ val if val is not none else '' }}" placeholder="{{ ph }}"{% if w %} style="width:{{ w }}"{% endif %}>{% endmacro %}
+  {% set cons = decl.consignee or {} %}{% set fin = decl.financial or {} %}{% set br = decl.broker or {} %}{% set bk = decl.bank or {} %}
+  {% set insp = decl.inspection or {} %}{% set wh = decl.warehouse or {} %}{% set rs = decl.responsible or {} %}{% set pd = decl.payment_doc or {} %}{% set dc = decl.declarant or {} %}
+  {% set its = (decl or {}).get('items') or [] %}
+  <div class="gtd">
+    {% call box('2', L("Eksportyor/jo'natuvchi","Экспортёр/грузоотправитель"), 'c6', ('exporter',)) %}
+      <div class="vw">{{ ex.name or '—' }}<div class="k">{{ ex.address or '' }}</div>{% if ex.inn %}<div class="k">STIR {{ ex.inn }}</div>{% endif %}{% if ex.on_behalf %}<div class="k">п/п {{ ex.on_behalf }}</div>{% endif %}</div>
+      <div class="ed">{{ inp('s_exp_name', ex.name, 'nomi / наименование') }}{{ inp('s_exp_address', ex.address, 'manzil / адрес') }}{{ inp('s_exp_on_behalf', ex.on_behalf, 'п/п') }}</div>
+    {% endcall %}
+    {% call box('1', L("Deklaratsiya turi","Тип декларации"), 'c3') %}<div class="big">{{ decl.regime }} {{ decl.procedure }} {{ decl.decl_kind or '' }}</div><div class="k">{{ decl.blank or 'ED' }}</div>{% endcall %}
+    {% call box('A', L("Jami","Итого"), 'c3') %}{% set gw = its|sum(attribute='gross') if its else 0 %}{% set nw = its|sum(attribute='net') if its else 0 %}
+      <div class="k">{{ L("brutto","брутто") }} <b>{{ gw }}</b> · {{ L("netto","нетто") }} <b>{{ nw }}</b></div>
+      <div class="k">{{ L("joy","мест") }} <b>{{ its|sum(attribute='places') if its else 0 }}</b>{% if gcalc %} · {{ L("stat.","стат.") }} <b>{{ gcalc.stat }}</b>{% endif %}</div>{% endcall %}
+    {% call box('3/5/6', L("Varaq · nomlar · joylar","Листы · наим. · мест"), 'c3') %}<div>1/1 · {{ its|length }} · {{ its|sum(attribute='places') if its else 0 }}</div>{% endcall %}
+    {% call box('7', L("Post · sana · raqam","Пост · дата · номер"), 'c3', ('post',)) %}
+      <input name="post" value="{{ decl.post or '' }}" placeholder="26010" maxlength="5" inputmode="numeric" style="width:80px"> <span class="k">{{ decl.date }} · {{ decl.number }}</span>{% endcall %}
+    {% call box('8', L("Importyor/qabul qiluvchi","Импортёр/грузополучатель"), 'c6', ('consignee',)) %}
+      <div class="vw">{{ cons.name or '—' }}<div class="k">{{ cons.address or '' }}</div><div class="k">STIR {{ cons.inn or '—' }} · № {{ cons.okpo or '—' }} · SOATO {{ cons.soato or '—' }} · {{ cons.phone or '' }}</div></div>
+      <div class="ed">{{ inp('s_cons_name', cons.name) }}{{ inp('s_cons_address', cons.address) }}<div class="two">{{ inp('s_cons_inn', cons.inn, 'STIR') }}{{ inp('s_cons_soato', cons.soato, 'SOATO') }}{{ inp('s_cons_okpo', cons.okpo, '№ kodi (00000003 — davlat ulushi) / код № (00000003 — гос. доля)') }}{{ inp('s_cons_phone', cons.phone, 'telefon / телефон') }}</div></div>{% endcall %}
+    {% call box('9', L("Moliyaviy javobgar shaxs","Лицо, ответств. за фин. урегулирование"), 'c6', ('financial',)) %}
+      <div class="vw">{{ fin.name or '—' }}<div class="k">{{ fin.address or '' }}</div>{% if fin.inn %}<div class="k">STIR {{ fin.inn }} · № {{ fin.okpo or '—' }}</div>{% endif %}</div>
+      <div class="ed">{{ inp('s_fin_name', fin.name) }}{{ inp('s_fin_address', fin.address) }}<div class="two">{{ inp('s_fin_inn', fin.inn, 'STIR') }}{{ inp('s_fin_okpo', fin.okpo, '№ kodi / код №') }}</div></div>{% endcall %}
+    {% call box('11', L("Savdo mamlakati","Торг. страна"), 'c3', ('trade_country',)) %}<div class="vw">{{ decl.trade_country or '—' }}</div><div class="ed">{{ inp('s_trade_country', decl.trade_country) }}</div>{% endcall %}
+    {% call box('12', L("Umumiy qiymat","Общая стоимость"), 'c3') %}<div>{{ gcalc.total_cv if gcalc else '—' }}</div>{% endcall %}
+    {% call box('14', L("Deklarant/broker","Декларант/брокер"), 'c8', ('broker',)) %}<div>{{ br.name or '—' }}</div><div class="k">{{ br.address or '' }} · STIR {{ br.inn or '—' }} <a href="/profile">{{ L("profil","профиль") }}</a></div>{% endcall %}
+    {% call box('15', L("Jo'natish mamlakati","Страна отправления"), 'c4', ('dispatch_country',)) %}<div class="vw">{{ decl.dispatch_country or '—' }}</div><div class="ed">{{ inp('s_dispatch_country', decl.dispatch_country) }}</div>{% endcall %}
+    {% call box('16', L("Kelib chiqish mamlakati","Страна происхождения"), 'c4') %}<div>{{ (its|map(attribute='origin')|select|unique|join(', ')) or '—' }}</div>{% endcall %}
+    {% call box('17', L("Borish mamlakati","Страна назначения"), 'c4', ('dest_country',)) %}<div class="vw">{{ decl.dest_country or '—' }}</div><div class="ed">{{ inp('s_dest_country', decl.dest_country) }}</div>{% endcall %}
+    {% call box('19', L("Konteyner","Контейнер"), 'c4', ('container',)) %}<div class="vw">{{ decl.container if decl.container is not none else '—' }}</div><div class="ed"><select name="s_container"><option value="0" {{ 'selected' if decl.container|string != '1' }}>0</option><option value="1" {{ 'selected' if decl.container|string == '1' }}>1</option></select></div>{% endcall %}
+    {% call box('18', L("Jo'nash/kelishdagi transport","Транспорт при отправлении/прибытии"), 'c6', ('transport',)) %}
+      <div class="vw">{{ dep.type or '' }} {{ dep.number or '—' }} ({{ dep.country or '—' }})</div>
+      <div class="ed two">{{ inp('s_dep_no', dep.number, 'raqam / номер') }}{{ inp('s_dep_cty', dep.country, 'davlat / страна') }}</div>{% endcall %}
+    {% call box('20', L("Yetkazish sharti","Условия поставки"), 'c6', ('delivery',)) %}
+      <div class="vw">{{ dl.code or '' }} {{ dl.incoterm or '—' }} {{ dl.place or '' }} · {{ dl.P53T1 or '' }}/{{ dl.P241T1 or '' }}</div>
+      <div class="ed two">{{ inp('s_code', dl.code, 'raqamli kod (07) / цифровой код (07)') }}{{ inp('s_incoterm', dl.incoterm, 'CPT / DAP / FCA…') }}{{ inp('s_place', dl.place, 'joy / пункт') }}{{ inp('s_p241', dl.P241T1, 'joʼnatish shakli 01/02 / форма отправки 01/02') }}</div>
+      <div class="ed"><select name="s_p53" aria-label="P53T1"><option value="" data-ru="— форма расчётов —">— hisob-kitob shakli —</option>{% for k, v in pay_forms %}<option value="{{ k }}" {{ 'selected' if dl.P53T1 == k }}>{{ k }} — {{ v }}</option>{% endfor %}</select></div>{% endcall %}
+    {% call box('21', L("Chegaradagi transport","Транспорт на границе"), 'c6', ('transport',)) %}
+      <div class="vw">{{ bor.type or '' }} {{ bor.number or '—' }} ({{ bor.country or '—' }})</div>
+      <div class="ed two">{{ inp('s_bor_no', bor.number, 'raqam / номер') }}{{ inp('s_bor_cty', bor.country, 'davlat / страна') }}</div>{% endcall %}
+    {% call box('22', L("Valyuta, faktura summasi","Валюта, сумма по счёту"), 'c2', ('currency',)) %}<div class="vw">{{ decl.currency or '—' }} · {{ gcalc.total_inv if gcalc else '' }}</div><div class="ed">{{ inp('s_currency', decl.currency) }}</div>{% endcall %}
+    {% call box('23', L("Kurs","Курс"), 'c2') %}<div>{{ decl.rate }}</div>{% endcall %}
+    {% call box('24', L("Bitim xususiyati","Характер сделки"), 'c2', ('P61T1','P62T1')) %}<div class="vw">{{ decl.P61T1 or '—' }} / {{ decl.P62T1 or '—' }}</div><div class="ed two">{{ inp('s_p61', decl.P61T1, '01') }}{{ inp('s_p62', decl.P62T1, '840') }}</div>{% endcall %}
+    {% call box('25', L("Chegaradagi transport turi","Вид транспорта на границе"), 'c3', ('transport',)) %}<div class="vw">{{ tp.border_mode or '—' }}</div><div class="ed">{{ inp('s_bmode', tp.border_mode, '30') }}</div>{% endcall %}
+    {% call box('26', L("Ichki transport turi","Вид транспорта внутри страны"), 'c3', ('transport',)) %}<div class="vw">{{ tp.inland_mode or '—' }}</div><div class="ed">{{ inp('s_imode', tp.inland_mode, '30') }}</div>{% endcall %}
+    {% call box('28', L("Moliya va bank ma'lumotlari","Финансовые и банковские сведения"), 'c6', ('bank',)) %}
+      <div class="vw">{{ bk.name or '—' }}<div class="k">{{ L("bank STIR","ИНН банка") }} {{ bk.bank_inn or '—' }} · {{ L("hisob egasi","владелец") }} {{ bk.holder_inn or '—' }}</div></div>
+      <div class="ed">{{ inp('s_bank_name', bk.name) }}<div class="two">{{ inp('s_bank_inn', bk.bank_inn, 'bank STIR / ИНН банка') }}{{ inp('s_bank_holder', bk.holder_inn, 'hisob egasi STIR / ИНН владельца') }}</div></div>{% endcall %}
+    {% call box('29', L("Chegaradagi bojxona","Таможня на границе"), 'c3', ('border_post',)) %}<div class="vw">{{ decl.border_post or '—' }}</div><div class="ed">{{ inp('s_border_post', decl.border_post) }}</div>{% endcall %}
+    {% call box('30', L("Tovar joylashgan joy","Местонахождение товаров"), 'c9', ('inspection',)) %}
+      <div class="vw">{{ insp.license or '' }}{% if insp.license_date %} {{ L("dan","от") }} {{ insp.license_date }}{% endif %} · SOATO {{ insp.soato or '—' }}{% if insp.address %}<div class="k">{{ insp.address }}</div>{% endif %}</div>
+      <div class="ed two">{{ inp('s_insp_license', insp.license, '1726/0019') }}<input type="date" name="s_insp_date" value="{{ insp.license_date or '' }}">{{ inp('s_insp_soato', insp.soato, 'SOATO') }}{{ inp('s_insp_address', insp.address, 'manzil (litsenziyasiz) / адрес (без лицензии)') }}</div>{% endcall %}
+
+    {% for it in its %}{% set i = loop.index0 %}{% set ci = (gcalc.rows[i] if gcalc and gcalc.rows|length > i else {}) %}
+    {% call box('31', L("Tovar ","Товар ") ~ it.no ~ L(" — tavsif"," — описание"), 'c9', ('items.' ~ i,)) %}
+      <div style="white-space:pre-wrap">{{ ci.box31 or it.description }}</div><div class="k">{{ L("Tavsif, kod, vazn va qiymat — pastdagi «Tovarlar» jadvalida tahrirlanadi","Описание, код, вес и стоимость — правятся в таблице «Товары» ниже") }}</div>{% endcall %}
+    {% call box('32/33', L("№ · TN VED","№ · ТН ВЭД"), 'c3') %}<div class="big">{{ it.no }} · {{ it.hs }}</div>
+      <div class="k">34 {{ L("kelib chiqish","происх.") }} {{ it.origin or '—' }} · 37 {{ it.P16T2 or '00' }}/{{ it.P17T2 or '000' }}</div>
+      <div class="k">35 {{ it.gross }} · 38 {{ it.net }} {{ L("kg","кг") }} · 41 {{ it.dop_unit or '—' }}{% if it.dop_unit %} ({{ it.qty }}){% endif %}</div>
+      <div class="k">42 {{ it.invoice_value }} · 43 {{ decl.cv_method or '1' }} · 45 {{ ci.cv or '—' }} · 46 {{ ci.stat or '—' }}</div>
+      <div class="k">31/11 {{ it.P30T2 or '—' }}{% if it.P214T2 %} · 31/9 {{ it.P214T2 }}{% endif %}{% if it.year %} · 31/10 {{ it.year }}{% endif %}</div>{% endcall %}
+    {% endfor %}
+
+    {% call box('40', L("Oldingi hujjat","Предшествующий документ"), 'c6', ('previous_doc',)) %}
+      <div class="vw">{% if pv %}{{ pv.post }}/{{ pv.date }}/{{ pv.number }}{% else %}—{% endif %}</div>
+      <div class="ed two">{{ inp('s_prev_post', pv.post, 'post') }}<input type="date" name="s_prev_date" value="{{ pv.date or '' }}">{{ inp('s_prev_no', pv.number, 'raqam / номер') }}</div>{% endcall %}
+    {% call box('49', L("Ombor","Наименование склада"), 'c6', ('warehouse',)) %}
+      <div class="vw">{{ wh.license or '—' }} {{ wh.license_date or '' }}</div>
+      <div class="ed two">{{ inp('s_wh_license', wh.license, 'litsenziya / лицензия') }}<input type="date" name="s_wh_date" value="{{ wh.license_date or '' }}"></div>{% endcall %}
+    {% call box('44', L("Qo'shimcha ma'lumot / hujjatlar","Доп. информация / документы"), 'c8', ('documents','invoice','contract')) %}
+      <div class="vw mono" style="font-size:12px">{% for d in decl.documents or [] %}<div>{{ d.code }} {{ d.abbr or '' }} № {{ d.number or 'Б/Н' }}{% if d.date %} {{ L("dan","от") }} {{ d.date }}{% endif %}{% if d.note %} · {{ d.note }}{% endif %}</div>{% else %}—{% endfor %}</div>
+      <div class="ed"><textarea name="s_docs" rows="{{ (decl.documents or [])|length + 2 }}" class="mono" aria-label="Hujjatlar">{% for d in decl.documents or [] %}{{ d.code }} | {{ d.number or '' }} | {{ d.date or '' }}{% if d.note %} | {{ d.note }}{% endif %}
+{% endfor %}</textarea><div class="k" data-i18n="f.docshint">Har qatorda: kod | raqam | sana | izoh</div>
+      <div class="k">{{ L("Invoys","Инвойс") }}</div><textarea name="s_invoices" rows="2" placeholder="265 | 2026-11-05">{% for i in invs %}{{ i.number }} | {{ i.date }}
+{% endfor %}</textarea>
+      <div class="two">{{ inp('s_ctr_no', ct.number, 'kontrakt raqami / номер контракта') }}<input type="date" name="s_ctr_date" value="{{ ct.date or '' }}"></div></div>{% endcall %}
+    {% call box('47', L("To'lovlar hisobi","Исчисление платежей"), 'c4') %}
+      {% if result and result.pay %}{% for r in result.pay.rows %}<div class="k">{{ r.item }} · {{ r.type }} — {{ r.sum|fmt }}</div>{% endfor %}<div><b>{{ result.pay.now|fmt }}</b></div>{% else %}<div class="k">{{ L("XML yaratilgach ko'rinadi","Появится после создания XML") }}</div>{% endif %}{% endcall %}
+    {% call box('50', L("Ishonch bildiruvchi (javobgar shaxs)","Доверитель (ответственное лицо)"), 'c8', ('responsible',)) %}
+      <div class="vw">{{ rs.text or '—' }}{% if rs.poa_text %}<div class="k">{{ rs.poa_text }}</div>{% endif %}<div class="k">{{ L("JSHSHIR","ПИНФЛ") }} {{ rs.pinfl or '—' }}{% if rs.until %} · {{ rs.until }}{% endif %}</div></div>
+      <div class="ed"><textarea name="s_resp_text" rows="2" maxlength="254">{{ rs.text or '' }}</textarea>{{ inp('s_resp_poa', rs.poa_text, 'Доверенность № … от … до … / Доверенность № … от … до …') }}{{ inp('s_resp_pinfl', rs.pinfl, 'JSHSHIR (14 raqam) / ПИНФЛ (14 цифр)') }}</div>{% endcall %}
+    {% call box('C', L("IDN · kirish sanasi","IDN · дата ввоза"), 'c4', ('payment_doc','previous_doc')) %}
+      <div class="vw mono">{{ pd.bank_inn or '' }} {{ pd.payer_inn or '' }} {{ pd.P97T1 or '' }} {{ pd.P98T1 or '' }} {{ pd.number or '' }}{% if not pd.number %}—{% endif %}<div class="k">{{ L("kirish","ввоз") }} {{ pv.crossed or pd.date or '—' }}</div></div>
+      <div class="ed">{{ inp('s_idn', ((pd.bank_inn or '') ~ ' ' ~ (pd.payer_inn or '') ~ ' ' ~ (pd.P97T1 or '') ~ ' ' ~ (pd.P98T1 or '') ~ ' ' ~ (pd.number or ''))|trim, '203556638 312916348 26 02 00001') }}<input type="date" name="s_prev_crossed" value="{{ pv.crossed or pd.date or '' }}" aria-label="kirish sanasi"></div>{% endcall %}
+    {% call box('54', L("Joy va sana","Место и дата"), 'c12', ('declarant',)) %}
+      <div class="k">1. {{ dc.place or '—' }} · 2. {{ dc.name or '—' }} · 3. {{ dc.phone or '—' }} · 5. {{ dc.pinfl or '' }}/{{ decl.date }}/{{ decl.number }} <a href="/profile">{{ L("profil","профиль") }}</a></div>
+      <label style="display:flex;gap:8px;align-items:center;margin-top:4px;flex-wrap:wrap"><span class="k">4. {{ L("Broker bilan shartnoma","Договор с брокером") }}</span><input style="max-width:260px" name="decl_contract" value="{{ dc.contract or '' }}" maxlength="60" placeholder="7 от 06.11.2026г"></label>{% endcall %}
+  </div>
+</section>
+
+<section class="card" style="padding:0">
+  <h2 style="padding:16px 16px 0" data-i18n="rev.items">Tovarlar</h2>
+  <div class="scroll"><table>
+  <thead><tr><th>№</th><th data-i18n="f.desc">31 · Tavsif</th><th data-i18n="f.hs">33 · Kod</th><th data-i18n="f.gross">Brutto</th><th data-i18n="f.net">Netto</th><th data-i18n="f.val">Qiymat</th><th data-i18n="f.duty">Boj %</th><th>MXIK</th><th></th></tr></thead>
+  <tbody>{% for it in ((decl or {}).get('items') or []) %}{% set i = loop.index0 %}
+  <tr><td>{{ it.no }}</td>
+  <td style="min-width:300px"><textarea name="it{{ i }}_description" rows="3" style="width:100%">{{ it.description }}</textarea></td>
+  <td><input name="it{{ i }}_hs" value="{{ it.hs or '' }}" size="11"></td>
+  <td><input name="it{{ i }}_gross" value="{{ it.gross if it.gross is not none else '' }}" size="8"></td>
+  <td><input name="it{{ i }}_net" value="{{ it.net if it.net is not none else '' }}" size="8"></td>
+  <td><input name="it{{ i }}_invoice_value" value="{{ it.invoice_value if it.invoice_value is not none else '' }}" size="10"></td>
+  <td><input name="it{{ i }}_duty_rate" value="{{ it.duty_rate if it.duty_rate is not none else '' }}" size="4"></td>
+  <td style="min-width:190px"><div style="display:flex;gap:4px"><input name="it{{ i }}_mxik" value="{{ it.mxik or '' }}" size="17" class="mono mx" data-i="{{ i }}">
+      <button type="button" class="btn sm mxb" data-i="{{ i }}" title="tasnif.soliq.uz">🔍</button></div>
+    {% set ma = (decl._mxik_auto or {}).get(i|string) %}
+    {% if ma %}<div class="k" style="max-width:260px">{{ ma.name }}{% if ma.conf is not none %} · <span class="pill {{ 'p-ok' if ma.conf >= 0.8 else ('p-warn' if ma.conf >= 0.6 else 'p-err') }}">{{ L("avto","авто") }} {{ (ma.conf * 100)|round|int }}%</span>{% endif %}</div>{% endif %}
+    <div class="mxl" id="mxl{{ i }}" style="display:none;max-width:320px"></div></td>
+  <td>{{ src('items.' ~ i) }}
+    <label class="k" style="display:flex;gap:4px;align-items:center;white-space:nowrap;margin-top:6px"><input type="checkbox" name="it{{ i }}_del" value="1" onchange="this.closest('tr').style.opacity=this.checked?.45:1"> {{ L("o'chirish","удалить") }}</label></td></tr>{% endfor %}</tbody></table></div>
+  <div style="padding:10px 16px 16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+    <button type="button" class="btn sm" id="additem">＋ {{ L("Tovar qo'shish","Добавить товар") }}</button>
+    <span class="k">{{ L("Yangi tovar oxirgi tovarning mamlakati, markasi va o'lchov birligini oladi. O'chirish uchun belgini qo'yib «Saqlash»ni bosing.",
+                         "Новый товар берёт страну, марку и единицу измерения последнего товара. Для удаления отметьте «удалить» и нажмите «Сохранить».") }}</span>
+  </div>
+  <template id="itemt"><tr class="newit"><td>+</td>
+    <td style="min-width:300px"><textarea data-n="description" rows="3" style="width:100%" placeholder="31"></textarea></td>
+    <td><input data-n="hs" size="11" placeholder="0000000000"></td><td><input data-n="gross" size="8"></td><td><input data-n="net" size="8"></td>
+    <td><input data-n="invoice_value" size="10"></td><td><input data-n="duty_rate" size="4"></td><td><input data-n="mxik" size="17" class="mono"></td>
+    <td><button type="button" class="btn sm" onclick="this.closest('tr').remove()">×</button></td></tr></template>
+  <script>
+  (function () {
+    var b = document.getElementById('additem'), body = b.closest('section').querySelector('tbody'), t = document.getElementById('itemt');
+    var n0 = {{ ((decl or {}).get('items') or [])|length }}, k = 0;
+    b.addEventListener('click', function () {
+      var r = t.content.firstElementChild.cloneNode(true), i = n0 + k++;
+      r.querySelectorAll('[data-n]').forEach(function (e) { e.name = 'it' + i + '_' + e.dataset.n; });
+      body.appendChild(r); r.querySelector('textarea').focus();
+    });
+  })();
+  </script>
+</section>
+
+<details class="card"><summary style="cursor:pointer;font-weight:600" data-i18n="rev.json">To'liq ma'lumot (tajribali foydalanuvchi uchun)</summary>
+<textarea name="decl_text" rows="24" class="mono" style="width:100%;margin-top:10px">{{ decl_text }}</textarea></details>
+
+<section class="card" style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between">
+  <label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" name="confirmed" value="1" id="ok" style="width:18px;height:18px" onchange="document.getElementById('bld').disabled=!this.checked"> <span data-i18n="rev.ok">Hamma grafalarni tekshirdim, ma'lumotlar to'g'ri</span></label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" type="submit" formaction="/decl/{{ j.id }}/delete" formnovalidate style="color:#B42318"
+      onclick="return confirm(document.documentElement.lang==='ru'?'Удалить эту декларацию из списка?':'Bu deklaratsiya ro\'yxatdan o\'chirilsinmi?')">{{ L("Deklaratsiyani o'chirish","Удалить декларацию") }}</button>
+    <button class="btn" type="submit" data-i18n="rev.save">Saqlash</button><button class="btn pri" id="bld" type="submit" disabled data-i18n="rev.build">XML yaratish</button></div>
+</section>
+</form>
+
+{% if result %}
+<div class="row">
+<section class="card">
+  <h2 data-i18n="rev.pay">To'lovlar hisobi</h2>
+  <table><tbody>{% for r in result.pay.rows %}<tr><td class="k">{{ r.item }} · {{ r.type }} {{ L(r.name, {"Yig'im":"Сбор","Boj":"Пошлина","Aksiz":"Акциз","QQS":"НДС"}.get(r.name, r.name)) }}{% if r.later %} ({{ 'УН' if result.pay.un else 'ОП' }}){% endif %}</td><td style="text-align:right">{{ r.sum|fmt }}</td></tr>{% endfor %}
+  <tr><td><b data-i18n="rev.now">Hozir to'lanadi</b></td><td style="text-align:right"><b>{{ result.pay.now|fmt }} {{ L("so'm","сум") }}</b></td></tr>
+  {% if result.pay.deferred and result.pay.deferred|float > 0 %}<tr>{% if result.pay.un %}<td>{{ L("Shartli hisoblangan (УН) — to'lanmaydi", "Условно начислено (УН) — не уплачивается") }}</td><td style="text-align:right">{{ result.pay.deferred|fmt }}</td>{% else %}<td data-i18n="rev.later">Kechiktirilgan (ОП)</td><td style="text-align:right">{{ result.pay.deferred|fmt }} · {{ result.pay.until }}</td>{% endif %}</tr>{% endif %}
+  </tbody></table>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn pri" href="/decl/{{ j.id }}/xml" data-i18n="rev.dl">XML yuklab olish</a><span class="k" style="align-self:center">{{ result.fname }}</span></div>
+</section>
+<section class="card">
+  <h2 data-i18n="rev.msgs">Generator tekshiruvi</h2>
+  {% for m in result.msgs %}<div class="warn" style="{{ 'background:var(--errbg);color:var(--err)' if m[0] == 'XATO' }}">[<span data-i18n="msg.{{ m[0] }}">{{ m[0] }}</span>] <span data-i18n="msg.grafa">grafa</span> {{ m[1] }}: {% set mp = (m[2] ~ '').split(' ‖ ') %}{{ L(mp[0], mp[1] if mp|length > 1 else mp[0]) }}</div>{% else %}<div class="flash ok" data-i18n="msg.none">Xato yo'q</div>{% endfor %}
+  <div class="k" style="margin-top:8px" data-i18n="f.manual">AIS'ga import qilgandan keyin qo'lda: 18/21-grafa «Вид транспорта» → 30 АВТО; 31-grafa detalizatsiyasi; 40-grafa «Транзитная декларация» belgisi.</div>
+  <h2 style="margin-top:16px" data-i18n="rev.ais">AISdagi natija</h2>
+  <form method="post" action="/job/{{ j.id }}/ais" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+    <label class="f">{{ L("AIS ro'yxatga olish raqami","Регистрационный номер в АИС") }}<input name="ais_reg" value="{{ j.ais_reg or '' }}" placeholder="26006/13.11.2026/0012345"></label>
+    <label class="f">{{ L("Sana","Дата") }}<input type="date" name="ais_date" value="{{ j.ais_date or '' }}"></label>
+    <button class="btn sm" name="status" value="qabul" data-i18n="ais.qabul">Qabul qilindi</button>
+    <button class="btn sm" name="status" value="qaytdi" data-i18n="ais.qaytdi">Qaytdi</button>
+    <span style="align-self:center">{{ ais(j.ais_status) }}{% if j.ais_reg %} <b class="mono">{{ j.ais_reg }}</b>{% endif %}</span>
+  </form>
+  <div class="k" style="margin-top:6px">{{ L("Qabul qilinganda raqamni kiriting — u reestrga yoziladi.","При принятии укажите номер — он попадёт в реестр.") }}</div>
+</section>
+</div>
+{% endif %}
+<script>
+(function () {
+  document.querySelectorAll('.mxb').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.dataset.i, box = document.getElementById('mxl' + i),
+          hs = (document.querySelector('input[name="it' + i + '_hs"]') || {}).value || '',
+          q = (document.querySelector('textarea[name="it' + i + '_description"]') || {}).value || '';
+      box.style.display = 'block'; box.innerHTML = '<div class="k">…</div>';
+      fetch('/api/mxik?hs=' + encodeURIComponent(hs) + '&q=' + encodeURIComponent(q.slice(0, 80))).then(function (r) { return r.json(); }).then(function (r) {
+        if (!r.ok) { box.innerHTML = '<div class="warn"></div>'; box.firstChild.textContent = r.error; return; }
+        if (!r.items.length) { box.innerHTML = '<div class="k"><span class="t-uz">Nomzod topilmadi</span><span class="t-ru">Нет вариантов</span> — <a target="_blank" rel="noopener" href="https://tasnif.soliq.uz/">tasnif.soliq.uz</a></div>'; return; }
+        box.innerHTML = '';
+        r.items.slice(0, 15).forEach(function (c) {
+          var a = document.createElement('a'); a.href = '#'; a.className = 'k'; a.style.display = 'block'; a.style.padding = '3px 0';
+          a.textContent = c.code + ' — ' + (c.name || ''); a.title = c.path || '';
+          a.addEventListener('click', function (e) { e.preventDefault(); document.querySelector('input.mx[data-i="' + i + '"]').value = c.code; box.style.display = 'none'; });
+          box.appendChild(a);
+        });
+      }).catch(function () { box.innerHTML = '<div class="warn">tasnif.soliq.uz</div>'; });
+    });
+  });
+})();
+</script>
+<style>
+.gb.mk-xato{box-shadow:inset 3px 0 0 #dc2626;background:#fef2f2}.gb.mk-diqqat{box-shadow:inset 3px 0 0 #f59e0b;background:#fffbeb}
+.gb.mk-edit{box-shadow:inset 3px 0 0 #6366f1}
+.mkb{font-size:10px;font-weight:600;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:1px}
+.mkb.e{background:#fee2e2;color:#b91c1c}.mkb.w{background:#fef3c7;color:#92400e}.mkb.u{background:#e0e7ff;color:#3730a3}
+#mkbar{position:sticky;bottom:0;z-index:40;display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #e5e7eb;
+border-radius:12px;padding:10px 14px;margin:12px 0;box-shadow:0 -4px 18px rgba(15,23,42,.08);font-size:14px}
+#mkbar .d{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.gb.flash{animation:fl 1.2s ease}@keyframes fl{0%{outline:3px solid #4f46e5}100%{outline:3px solid transparent}}
+</style>
+<div id="mkbar"><span><span class="d" style="background:#dc2626"></span><b id="mke">0</b> {{ L("xato","ошибок") }}</span>
+<span><span class="d" style="background:#f59e0b"></span><b id="mkw">0</b> {{ L("diqqat","внимание") }}</span>
+<span><span class="d" style="background:#6366f1"></span><b id="mku">0</b> {{ L("siz tuzatgan","исправлено вами") }}</span>
+<span style="flex:1"></span><button type="button" class="btn sm" id="mkn">{{ L("Keyingi xato →","Следующая ошибка →") }}</button></div>
+<script>
+(function () {
+  var e = document.querySelectorAll('.gb.mk-xato'), w = document.querySelectorAll('.gb.mk-diqqat'), u = document.querySelectorAll('.gb.mk-edit');
+  document.getElementById('mke').textContent = e.length; document.getElementById('mkw').textContent = w.length; document.getElementById('mku').textContent = u.length;
+  var list = Array.prototype.slice.call(e).concat(Array.prototype.slice.call(w)), k = 0, btn = document.getElementById('mkn');
+  if (!list.length) { btn.disabled = true; btn.textContent = document.documentElement.lang === 'ru' ? 'Ошибок нет ✓' : "Xato yo'q ✓"; return; }
+  btn.addEventListener('click', function () {
+    var g = list[k++ % list.length]; g.scrollIntoView({behavior: 'smooth', block: 'center'});
+    g.classList.remove('flash'); void g.offsetWidth; g.classList.add('flash');
+  });
+})();
+</script>
+<style>
+.srcp{cursor:pointer}.srcp:hover{filter:brightness(.93);text-decoration:underline}
+.gb.has-src{cursor:pointer}.gb.has-src:hover{outline:2px solid #c7d2fe;outline-offset:-2px}.gb.src-on{outline:2px solid #4f46e5;outline-offset:-2px}
+#dz{position:fixed;top:0;right:0;height:100vh;width:min(48vw,820px);background:#fff;box-shadow:-8px 0 30px rgba(15,23,42,.18);z-index:60;
+display:flex;flex-direction:column;transform:translateX(102%);transition:transform .22s ease}
+#dz.on{transform:none}#dz .dh{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #e5e7eb}
+#dz .dt{display:flex;gap:4px;overflow-x:auto;padding:6px 10px;border-bottom:1px solid #e5e7eb}
+#dz .dt a{white-space:nowrap;padding:4px 9px;border-radius:7px;font-size:13px;color:#374151;text-decoration:none;background:#f3f4f6}
+#dz .dt a.on{background:#4f46e5;color:#fff}#dz .db{flex:1;overflow:auto;background:#f8fafc}
+#dz iframe{width:100%;height:100%;border:0}#dz img{width:100%;display:block}
+#dz .dl{font-size:13px;color:#4b5563}#dz .dl b{color:#111827}
+@media (min-width:1200px){body.dz-on main,body.dz-on .main,body.dz-on .content{margin-right:min(48vw,820px)}}
+</style>
+<aside id="dz" aria-label="Manba hujjat"><div class="dh"><div class="dl" id="dzl" style="flex:1"></div>
+<a class="btn sm" id="dzo" target="_blank" rel="noopener">{{ L("Yangi oynada","В новом окне") }}</a>
+<button type="button" class="btn sm" id="dzx" title="Esc">✕</button></div>
+<div class="dt" id="dzt"></div><div class="db" id="dzb"></div></aside>
+<script>
+(function () {
+  var JID = {{ j.id }}, FILES = {{ files|map(attribute='name')|list|tojson }}, IDX = {{ (aiout.doc_index or [])|tojson }};
+  if (!FILES.length) return;
+  var KINDS = [['econtract', /e-?contract|э-?контракт|idn|идн/i], ['invoice', /inv|invoice|инвойс|faktura|фактур|счет|счёт/i],
+    ['packing', /\bpl\b|packing|упак|qadoq|упл/i], ['cmr', /cmr|смр|awb|накладн|tir|ttn|ттн|cmр|авиа/i],
+    ['coo', /coo|origin|ct-?1|form\s*a|kelib|происх|sptim|сптим/i], ['transit', /tranzit|transit|транзит|\btd\b|тд\b/i],
+    ['contract', /contract|kontrakt|контракт|spec|спец|кнт/i], ['cert', /sert|cert|ссд|сст|бсст|bsst|cfg/i],
+    ['poa', /dover|довер|ishonch|poa/i]];
+  function kindOf(t) { for (var k = 0; k < KINDS.length; k++) if (KINDS[k][1].test(t || '')) return KINDS[k][0]; return null; }
+  function fileByName(n) { n = (n || '').toLowerCase(); for (var i = 0; i < FILES.length; i++) if (FILES[i].toLowerCase() === n) return i;
+    for (i = 0; i < FILES.length; i++) if (n && (FILES[i].toLowerCase().indexOf(n) >= 0 || n.indexOf(FILES[i].toLowerCase()) >= 0)) return i; return -1; }
+  function pick(label) {
+    var direct = fileByName(label); if (direct >= 0) return {i: direct, p: 1};
+    var k = kindOf(label); if (!k) return null;
+    var num = (String(label).match(/\d{2,}/) || [''])[0];
+    var hits = IDX.filter(function (d) { return d.kind === k && fileByName(d.file) >= 0; });
+    if (num) { var hn = hits.filter(function (d) { return String(d.number || '').indexOf(num) >= 0; }); if (hn.length) hits = hn; }
+    if (hits.length) return {i: fileByName(hits[0].file), p: hits[0].page || 1};
+    for (var i = 0; i < FILES.length; i++) if (kindOf(FILES[i]) === k) return {i: i, p: 1};
+    return null;
+  }
+  var dz = document.getElementById('dz'), body = document.getElementById('dzb'), tabs = document.getElementById('dzt'),
+      lab = document.getElementById('dzl'), opn = document.getElementById('dzo'), cur = -1, lastBox = null;
+  FILES.forEach(function (n, i) { var a = document.createElement('a'); a.href = '#'; a.textContent = n; a.dataset.i = i;
+    a.addEventListener('click', function (e) { e.preventDefault(); show(i, 1, ''); }); tabs.appendChild(a); });
+  function show(i, page, label) {
+    var url = '/decl/' + JID + '/f/' + i, ext = (FILES[i].split('.').pop() || '').toLowerCase();
+    tabs.querySelectorAll('a').forEach(function (a) { a.classList.toggle('on', +a.dataset.i === i); });
+    lab.innerHTML = ''; var b = document.createElement('b'); b.textContent = FILES[i]; lab.appendChild(b);
+    if (label) lab.appendChild(document.createTextNode(' · ' + label));
+    opn.href = url;
+    if (i !== cur || ext === 'pdf') {
+      body.innerHTML = '';
+      if (ext === 'pdf') { var f = document.createElement('iframe'); f.src = url + '#page=' + (page || 1) + '&view=FitH'; body.appendChild(f); }
+      else if (/^(jpe?g|png|gif|webp|bmp)$/.test(ext)) { var im = document.createElement('img'); im.src = url; im.alt = FILES[i]; body.appendChild(im); }
+      else { var d = document.createElement('div'); d.style.padding = '24px'; d.className = 'k';
+        d.textContent = (document.documentElement.lang === 'ru' ? 'Этот тип файла нельзя показать здесь — откройте в новом окне.' : "Bu fayl turini shu yerda ko'rsatib bo'lmaydi — yangi oynada oching."); body.appendChild(d); }
+    }
+    cur = i; dz.classList.add('on'); document.body.classList.add('dz-on');
+  }
+  function close() { dz.classList.remove('on'); document.body.classList.remove('dz-on'); if (lastBox) lastBox.classList.remove('src-on'); }
+  document.getElementById('dzx').addEventListener('click', close);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dz.classList.contains('on')) close(); });
+  function openLabel(label, box) {
+    var r = pick(label);
+    if (lastBox) lastBox.classList.remove('src-on'); lastBox = box || null; if (box) box.classList.add('src-on');
+    if (r) show(r.i, r.p, label);
+    else { show(cur >= 0 ? cur : 0, 1, label + (document.documentElement.lang === 'ru' ? ' — документ не определён' : " — hujjat aniqlanmadi")); }
+  }
+  document.querySelectorAll('.srcp').forEach(function (s) {
+    s.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); openLabel(s.dataset.l, s.closest('.gb')); });
+  });
+  document.querySelectorAll('.gb').forEach(function (g) {
+    var first = g.querySelector('.srcp'); if (!first) return;
+    var useful = Array.prototype.find.call(g.querySelectorAll('.srcp'), function (s) { return pick(s.dataset.l); }) || first;
+    g.classList.add('has-src');
+    g.addEventListener('click', function (e) {
+      if (e.target.closest('input,textarea,select,button,a,label') || document.getElementById('srcCard').classList.contains('editing')) return;
+      openLabel(useful.dataset.l, g);
+    });
+  });
+  document.querySelectorAll('.fopen').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); show(+a.dataset.i, 1, ''); }); });
+})();
+</script>
+{% endblock %}

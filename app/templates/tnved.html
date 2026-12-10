@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import L %}{% from "_jobstatus.html" import status %}
+{% block head %}<div class="sub" data-i18n="nav.modules">Modullar</div><h1 data-i18n="tn.title">TN VED kodini aniqlash</h1>{% endblock %}
+{% block body %}
+{% if not kbs.files %}<div class="warn" data-i18n="tn.nokb">TN VED bilimlar bazasi hali yuklanmagan. Admin → Bilimlar bazasi.</div>{% endif %}
+<form class="card" method="post" action="/tnved" enctype="multipart/form-data" data-wait style="display:flex;flex-direction:column;gap:12px">
+  <label class="f"><span data-i18n="tn.desc">Tovar tavsifi: nima, materiali, vazifasi, o'lchami, holati</span>
+  <textarea name="desc" rows="4" data-i18n-ph="tn.ph" placeholder="masalan: yuqori zichlikdagi polietilen granulalari, birlamchi, 25 kg qoplarda"></textarea></label>
+  <label class="f"><span data-i18n="tn.files">Rasm yoki invoys (ixtiyoriy, bir nechta tovar bo'lsa har biriga kod)</span>
+  <input type="file" name="files" multiple accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xlsm,.xls,.txt,.csv"></label>
+  <button class="btn pri" style="align-self:flex-start" data-i18n="tn.go">Kodni aniqlash</button>
+  <div class="k">{{ L("Baza","База") }}: {{ kbs.files }} {{ L("fayl","файл.") }} · {{ kbs.codes }} {{ L("kod","кодов") }} · {{ kbs.poy }} Пояснения</div>
+</form>
+{% if jobs %}<section class="card" style="padding:0"><h2 style="padding:16px 16px 0" data-i18n="home.recent">Oxirgi ishlar</h2>
+<div class="scroll"><table><tbody>{% for j in jobs %}<tr><td><a href="/tnved/{{ j.id }}">#{{ j.id }}</a></td><td>{{ (j.desc or '')[:90] }}</td><td>{{ j.codes }}</td><td>{{ status(j.status) }}</td><td class="k">{{ j.created[:16] }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}

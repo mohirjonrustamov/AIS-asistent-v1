@@ -1,0 +1,19 @@
+{# Ochiq sahifalar uchun SEO sarlavhasi: seo(title, desc, path, index=True) #}
+{% macro seo(title, desc, path, index=True) %}
+<meta name="description" content="{{ desc }}">
+<meta name="google-site-verification" content="n_LSHw9HTDD03WMSLWdel1GDAOQ56qKCWXflbYMdOH0">
+<meta name="yandex-verification" content="cdbda1acff7ca4cf">
+<link rel="canonical" href="{{ site_url }}{{ path }}">
+<meta name="robots" content="{{ 'index, follow' if index else 'noindex, follow' }}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AIS asistent">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:url" content="{{ site_url }}{{ path }}">
+<meta property="og:image" content="{{ site_url }}/static/og.png">
+<meta property="og:locale" content="uz_UZ">
+<meta property="og:locale:alternate" content="ru_RU">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0F1B2D">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{% endmacro %}

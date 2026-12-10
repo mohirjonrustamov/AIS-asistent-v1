@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_jobstatus.html" import status %}
+{% block head %}<div class="sub" data-i18n="nav.modules">Modullar</div><h1 data-i18n="nav.tranzit">Tranzit Excel</h1>{% endblock %}
+{% block body %}
+{% if not ready %}<div class="warn" data-i18n="tz.nott">Tranzit shabloni (2.xlsx) hali yuklanmagan. Admin → Bilimlar bazasi.</div>{% endif %}
+<form class="card" method="post" action="/tranzit" enctype="multipart/form-data" data-wait style="display:flex;flex-direction:column;gap:12px">
+  <div class="drop"><label class="f" style="width:100%;max-width:620px"><span data-i18n="tz.files">Yuk hujjatlari: INV, PL, CMR (PDF, rasm, Excel)</span>
+  <input type="file" name="files" multiple required accept=".pdf,.jpg,.jpeg,.png,.webp,.xlsx,.xlsm,.xls,.txt,.csv"></label></div>
+  <div class="k" data-i18n="tz.rules">Bir xil nomli tovarlar birlashtirilmaydi · nomlar hujjatdagidek, tarjimasiz</div>
+  <button class="btn pri" style="align-self:flex-start" data-i18n="tz.go">Excel tayyorlash</button>
+</form>
+{% if jobs %}<section class="card" style="padding:0"><h2 style="padding:16px 16px 0" data-i18n="home.recent">Oxirgi ishlar</h2>
+<div class="scroll"><table><tbody>{% for j in jobs %}<tr><td><a href="/tranzit/{{ j.id }}">#{{ j.id }}</a></td><td>{{ status(j.status) }}</td><td class="k">{{ j.created[:16] }}</td></tr>{% endfor %}</tbody></table></div></section>{% endif %}
+{% endblock %}
